@@ -1,0 +1,336 @@
+<!doctype html>
+<html lang="cs" data-type="place" data-radius="soft" data-buttons="block" data-motion>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Řeznictví Ve Výklenku: maso a uzeniny na Milady Horákové, Praha 7</title>
+<meta name="description" content="Tradiční české řeznictví v Praze 7. Chlazené maso od českých chovatelů, uzeniny z Česka i ze světa a maso na gril naložené na objednávku.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Řeznictví Ve Výklenku, Praha 7">
+<meta property="og:description" content="Chlazené maso od českých chovatelů a uzeniny z Česka i ze světa, na Milady Horákové v Praze 7.">
+<meta property="og:image" content="share.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="img/favicon.png" type="image/png">
+<meta name="theme-color" content="#f7f5f1">
+<!-- <link rel="canonical" href="https://[doména klienta]/"> -->
+<meta name="site-kind" content="other">
+<meta name="page-type" content="place">
+<meta name="page-kind" content="place">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Zilla+Slab:wght@400;500;600&family=Rethink+Sans:wght@400..600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/system.css">
+<link rel="stylesheet" href="assets/ui/cards.css">
+<link rel="stylesheet" href="assets/motion/motion.css">
+<link rel="stylesheet" href="assets/layout/layout.css">
+<style>
+:root {
+  --p-bg: #f7f5f1; --p-surface: #ebe6de; --p-ink: #1c1917; --p-muted: #666461;
+  --p-accent: #c8141c; --p-accent-ink: #f7f5f1; --p-action: #c8141c; --p-action-ink: #f7f5f1;
+  --p-inv-bg: #1c1917; --p-inv-surface: #292523; --p-inv-ink: #f7f5f1; --p-inv-muted: #9c9996;
+  --p-inv-accent: #f7f5f1; --p-inv-accent-ink: #1c1917; --p-inv-action: #f7f5f1; --p-inv-action-ink: #1c1917;
+  --font-display: "Zilla Slab", Georgia, serif;
+  --font-text: "Rethink Sans", system-ui, sans-serif;
+  --display-weight: 400;
+  --display-tracking: -0.018em;
+}
+</style>
+<script>document.documentElement.classList.add('m-enter');setTimeout(()=>document.documentElement.classList.add('m-enter-done'),700)</script>
+<script>document.documentElement.classList.add('mo-js');setTimeout(()=>document.documentElement.classList.add('mo-safe'),2500)</script>
+<link rel="modulepreload" href="assets/moments/moments.js">
+<link rel="modulepreload" href="assets/moments/lib.js">
+<link rel="modulepreload" href="assets/moments/picture-develops/moment.js">
+<!-- page CSS: the client's logo in the bar, the photo wall, the team row, the name in the close -->
+<style>
+  .nav__logo img { display: block; height: 34px; width: auto; }
+  .footer .nav__logo img { height: 30px; }
+  .rows > li { min-height: 44px; }
+  .wall { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--s-5); }
+  @media (max-width: 639px) { .wall { gap: var(--s-3); } }
+  .wall > a { display: block; overflow: hidden; aspect-ratio: 3 / 2; }
+  .wall img { display: block; width: 100%; height: 100%; object-fit: cover; transition: transform 600ms var(--ease); }
+  @media (hover: hover) and (pointer: fine) { .wall > a:hover img { transform: scale(1.03); } }
+  .team { margin-top: var(--s-7); }
+  .team__person { display: flex; align-items: center; gap: var(--s-4); }
+  .team__person img { width: 64px; height: 64px; object-fit: cover; flex: none; }
+  .team__person span { display: grid; }
+  .team__person b { font-weight: 500; }
+  .team__person small { font-size: var(--t-body); color: var(--muted); }
+  .contact-list { display: grid; gap: var(--s-2); }
+  .head-side { display: grid; gap: var(--s-2); justify-items: start; }
+  .head-side > p { margin: 0; }
+  .nw { white-space: nowrap; }
+  @media (min-width: 1024px) { .section-head--split > .head-side { flex: 0 0 calc(50% - 12px); } }
+  #nabidka .t-label { margin-bottom: var(--s-3); }
+  .head-side > p { font-size: var(--t-body); line-height: 1.625; }
+  /* the tablet: the offer's groups side by side over a wide crop of the counter; the orders as rows; the wall four across */
+  @media (min-width: 640px) and (max-width: 1023px) {
+    #nabidka .grid > .span-3 { grid-column: auto / span 6; }
+    #nabidka .pl-photo > img { aspect-ratio: 5 / 2; }
+    .wall { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+    .footer .grid > .footer__brand { grid-column: 1 / -1; }
+    .footer .grid > .footer__col { grid-column: auto / span 4; }
+  }
+  /* the orders under 1024: each a row, the photograph left */
+  @media (max-width: 1023px) {
+    #objednavky .grid { row-gap: var(--s-5); }
+    #objednavky .tile { grid-column: 1 / -1; grid-template-columns: 240px minmax(0, 1fr); column-gap: var(--s-5); row-gap: var(--s-2); }
+    #objednavky .tile > .tile__media { grid-row: 1 / span 3; align-self: start; }
+    #objednavky .tile > :not(.tile__media) { grid-column: 2; }
+  }
+  @media (min-width: 640px) and (max-width: 1023px) { [data-place="visit"] .pl-photo > img { aspect-ratio: 2 / 1; } }
+  @media (max-width: 1023px) { .visit__head { flex-direction: column; align-items: flex-start; gap: var(--s-1); } }
+  @media (max-width: 639px) {
+    #objednavky { --hm: 2; }
+    .visit__mail, .footer__brand, .footer__web, #nabidka .head-side > p { display: none; }
+    [data-place="visit"] .grid > .pl-photo:last-child > img { aspect-ratio: 16 / 9; flex: 0 0 auto; }
+    #objednavky .tile { grid-template-columns: minmax(0, 1fr); }
+    #objednavky .tile { row-gap: var(--s-3); }
+    #objednavky .tile > .tile__media { grid-row: auto; aspect-ratio: 16 / 9; }
+    .head-side > .link { justify-self: stretch; }
+    #objednavky .tile > :not(.tile__media) { grid-column: 1; }
+    #nabidka .pl-photo > img { aspect-ratio: 2 / 1; }
+    #nabidka .grid > .span-3 { grid-column: auto / span 6; }
+    .wall__more { display: none !important; }
+    .team { margin-top: var(--s-5); row-gap: var(--s-4); }
+    .team .span-3 { grid-column: auto / span 6; }
+    .team__person { gap: var(--s-3); }
+    .team__person small { font-size: var(--t-small); }
+  }
+  .close__word { font-size: clamp(56px, 10.6vw, 152px); }
+  @media (max-width: 639px) { .wall { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  @media (max-width: 1023px) { .team .span-3 { grid-column: auto / span 6; } }
+  @media (max-width: 639px) { .team__person img { width: 56px; height: 56px; } }
+</style>
+</head>
+<body>
+<!-- type: place (řeznictví, a shop with a counter)
+     deal: hero place (letterbox photo of the client's own counter), nav nav-cards, close close-word (type moment: name),
+           footer footer-columns, rhythm space, buttons block, mark: the client's logo, offer pair (two 4:5 counter photos),
+           place wall (re-dealt from bleed: no client photo is wide enough to bleed), rooms not used
+     palette: the client's own colours (start.mjs brand): the logo's red darkened to #c8141c, the white wall tiles as the ground
+     moments: picture-develops on the visit photograph (the counter from the door) -->
+
+<header class="nav">
+  <div class="wrap nav__bar">
+    <a class="skip-link" href="#top">Přeskočit na obsah</a>
+    <a class="nav__logo" href="#top" aria-label="Řeznictví Ve Výklenku, na začátek stránky"><img src="img/logo.png" alt="Řeznictví Ve Výklenku" width="156" height="36"></a>
+    <nav class="nav__links" aria-label="Hlavní">
+      <div class="nav__item">
+        <a class="nav__link" href="#nabidka">Nabídka <svg class="chev" viewBox="0 0 12 12" aria-hidden="true"><path d="M3 4.5l3 3 3-3" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
+        <div class="nav__menu">
+          <div class="wrap grid">
+            <a class="menu-card span-3" href="#nabidka">
+              <div class="panel"><img loading="lazy" width="800" height="533" class="frame__img" src="img/w/pult-maso.webp" srcset="img/w/pult-maso-480.webp 480w, img/w/pult-maso.webp 800w" sizes="282px" alt="Chlazené maso v pultu s cenovkami"></div>
+              <span class="t-card">Maso</span>
+              <span class="t-small muted">Hovězí, vepřové, telecí, drůbež</span>
+            </a>
+            <a class="menu-card span-3" href="#nabidka">
+              <div class="panel"><img loading="lazy" width="800" height="533" class="frame__img" src="img/w/pult-uzeniny.webp" srcset="img/w/pult-uzeniny-480.webp 480w, img/w/pult-uzeniny.webp 800w" sizes="282px" alt="Nakrájené uzeniny a šunky v pultu"></div>
+              <span class="t-card">Uzeniny</span>
+              <span class="t-small muted">Z Česka, Itálie, Španělska a dalších zemí</span>
+            </a>
+            <a class="menu-card span-3" href="#objednavky">
+              <div class="panel"><img loading="lazy" width="720" height="720" class="frame__img" src="img/w/gril.webp" srcset="img/w/gril-480.webp 480w, img/w/gril.webp 720w" sizes="282px" alt="Naložená krkovička na grilu"></div>
+              <span class="t-card">Na gril</span>
+              <span class="t-small muted">Naložíme a zavakuujeme</span>
+            </a>
+            <a class="menu-card span-3" href="#prodejna">
+              <div class="panel"><img loading="lazy" width="800" height="500" class="frame__img" src="img/w/prodejna-31.webp" srcset="img/w/prodejna-31-480.webp 480w, img/w/prodejna-31.webp 800w" sizes="282px" alt="Police s lahůdkami nad pultem"></div>
+              <span class="t-card">Prodejna</span>
+              <span class="t-small muted">Čtyři řezníci za pultem</span>
+            </a>
+          </div>
+        </div>
+      </div>
+      <div class="nav__item"><a class="nav__link" href="#objednavky">Objednávky</a></div>
+      <div class="nav__item"><a class="nav__link" href="#prodejna">Prodejna</a></div>
+      <div class="nav__item"><a class="nav__link" href="#navsteva">Kontakt</a></div>
+    </nav>
+    <div class="nav__actions">
+      <a class="btn btn--primary" href="#objednavky">Objednat maso</a>
+    </div>
+    <button class="nav__toggle" type="button" aria-expanded="false" aria-label="Menu">
+      <svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><path d="M2 5h14M2 13h14" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+    </button>
+  </div>
+</header>
+
+<main id="top">
+  <section class="hero hero--place" data-enter aria-labelledby="hero-h">
+    <picture class="hero__bg" data-phone-fill style="--ly-pos: 50% 62%; --ly-pos-phone: 50% 60%"><source media="(max-width: 639px)" srcset="img/w/pult-hero-phone.webp" width="696" height="870"><img src="img/w/pult-hero.webp" srcset="img/w/pult-hero-1280.webp 1280w, img/w/pult-hero.webp 1920w" sizes="100vw" alt="Pult řeznictví Ve Výklenku s masem, cenovkami a tabulí s mraženým zbožím" fetchpriority="high" width="1920" height="870"></picture>
+    <div class="wrap"><div class="hero-text">
+      <div class="hero__text">
+        <h1 id="hero-h">Řeznictví na Milady Horákové v&nbsp;Praze&nbsp;7</h1>
+        <p class="hero__lead">Maso z&nbsp;českých chovů a&nbsp;uzeniny. Po–pá <span class="nw">7:00–18:30</span>, so <span class="nw">8:00–12:00</span>.</p>
+        <div class="btn-row"><a class="btn btn--primary" href="#objednavky">Objednat maso<svg class="m-arrow" viewBox="0 0 12 12" aria-hidden="true"><path class="m-arrow__stem" d="M1 6h8"/><path class="m-arrow__head" d="M4.5 2.5 8 6l-3.5 3.5"/></svg></a></div>
+      </div>
+    </div></div>
+  </section>
+
+  <section class="section" id="navsteva" data-place="visit" aria-labelledby="navsteva-h">
+    <div class="wrap">
+      <div class="section-head"><h2 id="navsteva-h">Prodejna na Milady Horákové</h2></div>
+      <div class="grid grid--top">
+        <div class="visit visit--card span-6">
+          <div class="visit__head"><p class="t-label muted">Prodejna</p><p class="t-small" id="otevreno"></p></div>
+          <div class="visit__cols">
+            <div class="visit__col stack-4">
+              <address class="visit__address"><a class="link" href="https://mapy.cz/zakladni?q=Milady%20Hor%C3%A1kov%C3%A9%20689%2F6%2C%20Praha%207">Milady&nbsp;Horákové&nbsp;689/6<br>Praha&nbsp;7</a></address>
+              <div class="contact-list">
+                <a class="link" href="tel:+420734770165">+420 734 770 165</a>
+                <a class="link" href="tel:+420603311849">+420 603 311 849</a>
+                <a class="link visit__mail" href="mailto:masoano@centrum.cz">masoano@centrum.cz</a>
+              </div>
+            </div>
+            <div class="visit__col">
+              <dl class="hours" data-tz="Europe/Prague"><dt data-days="mon-fri">Po–pá</dt><dd>7:00–18:30</dd><dt data-days="sat">Sobota</dt><dd>8:00–12:00</dd><dt data-days="sun">Neděle</dt><dd>Zavřeno</dd></dl>
+            </div>
+          </div>
+        </div>
+        <figure class="pl-photo pl-photo--end span-6 start-7" style="--pl-r: 1.3333" data-moment="picture-develops"><img loading="lazy" src="img/w/prodejna-11.webp" srcset="img/w/prodejna-11-480.webp 480w, img/w/prodejna-11.webp 800w" sizes="(max-width: 1023px) 100vw, 588px" alt="Prodejna od dveří: prosklené pulty s masem a uzeninami, police s vínem a tabule s nabídkou" width="800" height="500" decoding="async"></figure>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="nabidka" aria-labelledby="nabidka-h">
+    <div class="wrap">
+      <div class="section-head section-head--split">
+        <h2 id="nabidka-h">Maso a uzeniny z pultu</h2>
+        <div class="head-side"><p>Chlazené maso od českých chovatelů pod stálou veterinární kontrolou, uzeniny od vyhlášených výrobců.</p><a class="link" href="tel:+420734770165">Zavolat do prodejny</a></div>
+      </div>
+      <div class="grid grid--top">
+        <div class="span-3">
+          <p class="t-label">Maso z českých chovů</p>
+          <ul class="rows">
+            <li><span class="rows__name">Hovězí</span></li>
+            <li><span class="rows__name">Vepřové</span></li>
+            <li><span class="rows__name">Telecí</span></li>
+            <li><span class="rows__name">Jehněčí a skopové</span></li>
+            <li><span class="rows__name">Drůbeží</span></li>
+          </ul>
+        </div>
+        <div class="span-3">
+          <p class="t-label">Uzeniny a lahůdky</p>
+          <ul class="rows">
+            <li><span class="rows__name">Z Česka</span></li>
+            <li><span class="rows__name">Z Německa a Rakouska</span></li>
+            <li><span class="rows__name">Z Itálie</span></li>
+            <li><span class="rows__name">Ze Španělska</span></li>
+            <li><span class="rows__name">Z Maďarska</span></li>
+          </ul>
+        </div>
+        <figure class="pl-photo pl-photo--end span-6 start-7" style="--pl-r: 1.3333"><img loading="lazy" src="img/w/pult-uzeniny.webp" srcset="img/w/pult-uzeniny-480.webp 480w, img/w/pult-uzeniny.webp 800w" sizes="(max-width: 1023px) 100vw, 588px" alt="Nakrájené uzeniny v pultu: anglická slanina, šunkový salám, cibulový aspik" width="800" height="533" decoding="async"></figure>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="objednavky" aria-labelledby="objednavky-h">
+    <div class="wrap">
+      <div class="section-head section-head--split">
+        <h2 id="objednavky-h">Objednávky masa předem</h2>
+        <div class="head-side"><p>Objednávky bereme na 603&nbsp;311&nbsp;849 a&nbsp;734&nbsp;770&nbsp;165, nebo přímo u&nbsp;pultu.</p><a class="link" href="#navsteva">Zobrazit otevírací dobu</a></div>
+      </div>
+      <div class="grid grid--top">
+        <a class="tile span-4" href="tel:+420603311849">
+          <div class="tile__media"><img loading="lazy" src="img/w/gril.webp" srcset="img/w/gril-480.webp 480w, img/w/gril.webp 720w" sizes="(max-width: 1023px) 100vw, 384px" alt="Naložená krkovička na rozpáleném grilu" width="720" height="720" decoding="async"></div>
+          <div class="tile__head"><h3>Maso na gril, naložené</h3></div>
+          <p>Krkovičku máme naloženou v&nbsp;chilli, chilli s&nbsp;česnekem a&nbsp;bylinkách. Po domluvě naložíme i&nbsp;paličky, krůtí prsa nebo roštěnou a&nbsp;zavakuujeme.</p>
+          <span class="link">Zavolat 603 311 849</span>
+        </a>
+        <a class="tile span-4" href="tel:+420734770165">
+          <div class="tile__media"><img loading="lazy" src="img/w/burger.webp" srcset="img/w/burger-480.webp 480w, img/w/burger.webp 800w" sizes="(max-width: 1023px) 100vw, 384px" alt="Hovězí burger se sýrem na prkénku" width="800" height="600" decoding="async"></div>
+          <div class="tile__head"><h3>Hovězí burgery po 150&nbsp;g</h3></div>
+          <p>Mleté jen z&nbsp;hovězího předního, z&nbsp;pera a&nbsp;krku, s&nbsp;dobrým poměrem libového masa a&nbsp;tuku. Plátky nachystáme po domluvě.</p>
+          <span class="link">Zavolat 734 770 165</span>
+        </a>
+        <a class="tile span-4" href="tel:+420734770165">
+          <div class="tile__media"><img loading="lazy" src="img/w/jehneci.webp" srcset="img/w/jehneci-480.webp 480w, img/w/jehneci.webp 768w" sizes="(max-width: 1023px) 100vw, 384px" alt="Jehněčí maso na prkně s mačetou a nožem" width="768" height="1024" decoding="async" style="object-position: 50% 45%"></div>
+          <div class="tile__head"><h3>Jehněčí a skopové maso na Velikonoce</h3></div>
+          <p>Každé jaro bereme objednávky velikonočního jehněčího a&nbsp;skopového masa, po telefonu i&nbsp;osobně v&nbsp;prodejně.</p>
+          <span class="link">Objednat jehněčí</span>
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="prodejna" aria-labelledby="prodejna-h">
+    <div class="wrap">
+      <div class="section-head section-head--split">
+        <h2 id="prodejna-h">Řeznictví v srdci Sedmičky</h2>
+        <div class="head-side"><p>Řezníci za pultem poradí s&nbsp;výběrem i&nbsp;přípravou a&nbsp;maso nakrájí na steaky.</p><a class="link" href="#navsteva">Zobrazit otevírací dobu</a></div>
+      </div>
+      <div class="wall">
+        <a href="#navsteva"><img loading="lazy" src="img/w/prodejna-21.webp" srcset="img/w/prodejna-21-480.webp 480w, img/w/prodejna-21.webp 800w" sizes="(max-width: 639px) 165px, (max-width: 1023px) 160px, 282px" alt="Pult s masem a uzeninami pod měděnými lampami" width="800" height="500" decoding="async"></a>
+        <a href="#navsteva"><img loading="lazy" src="img/w/prodejna-81.webp" srcset="img/w/prodejna-81-480.webp 480w, img/w/prodejna-81.webp 800w" sizes="(max-width: 639px) 165px, (max-width: 1023px) 160px, 282px" alt="Býk z loga řeznictví na skle výlohy" width="800" height="500" decoding="async"></a>
+        <a href="#navsteva"><img loading="lazy" src="img/w/prodejna-31.webp" srcset="img/w/prodejna-31-480.webp 480w, img/w/prodejna-31.webp 800w" sizes="(max-width: 639px) 165px, (max-width: 1023px) 160px, 282px" alt="Police s vínem, nakládanou zeleninou a konzervami" width="800" height="500" decoding="async"></a>
+        <a href="#navsteva"><img loading="lazy" src="img/w/pult-2.webp" srcset="img/w/pult-2-480.webp 480w, img/w/pult-2.webp 800w" sizes="(max-width: 639px) 165px, (max-width: 1023px) 160px, 282px" alt="Domácí sekaná, tlačenka a jaternice v pultu" width="800" height="533" decoding="async"></a>
+        <a class="wall__more" href="#navsteva"><img loading="lazy" src="img/w/prodejna-6.webp" srcset="img/w/prodejna-6-480.webp 480w, img/w/prodejna-6.webp 800w" sizes="(max-width: 639px) 165px, (max-width: 1023px) 160px, 282px" alt="Česnek a pečivo na regálu u bílých obkladů" width="800" height="500" decoding="async"></a>
+        <a class="wall__more" href="#navsteva"><img loading="lazy" src="img/w/prodejna-41.webp" srcset="img/w/prodejna-41-480.webp 480w, img/w/prodejna-41.webp 800w" sizes="(max-width: 639px) 165px, (max-width: 1023px) 160px, 282px" alt="Celý pult prodejny s tabulemi nad ním" width="800" height="500" decoding="async"></a>
+        <a class="wall__more" href="#navsteva"><img loading="lazy" src="img/w/pult-5.webp" srcset="img/w/pult-5-480.webp 480w, img/w/pult-5.webp 800w" sizes="(max-width: 639px) 165px, (max-width: 1023px) 160px, 282px" alt="Klobásy a uzené maso s cenovkami" width="800" height="533" decoding="async"></a>
+        <a class="wall__more" href="#navsteva"><img loading="lazy" src="img/w/prodejna-71.webp" srcset="img/w/prodejna-71-480.webp 480w, img/w/prodejna-71.webp 800w" sizes="(max-width: 639px) 165px, (max-width: 1023px) 160px, 282px" alt="Prodejna od vchodu s chladicí vitrínou" width="800" height="500" decoding="async"></a>
+      </div>
+      <div class="grid team">
+        <div class="span-3 team__person"><img loading="lazy" src="img/w/pavel-novak.webp" alt="Pavel Novák" width="104" height="104"><span><b>Pavel Novák</b><small>majitel a zakladatel</small></span></div>
+        <div class="span-3 team__person"><img loading="lazy" src="img/w/jan-novak.webp" alt="Jan Novák" width="104" height="104"><span><b>Jan Novák</b><small>řezník</small></span></div>
+        <div class="span-3 team__person"><img loading="lazy" src="img/w/milos-pecka.webp" alt="Miloš Pecka" width="128" height="128"><span><b>Miloš Pecka</b><small>řezník</small></span></div>
+        <div class="span-3 team__person"><img loading="lazy" src="img/w/jan-kostal.webp" alt="Jan Košťál" width="104" height="104"><span><b>Jan Košťál</b><small>řezník</small></span></div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="footer closing" id="contact" aria-labelledby="close-h">
+  <div class="wrap">
+    <div class="closing__cta close--word">
+      <div class="section-head--split">
+        <div><h2 id="close-h">Objednávky po telefonu i&nbsp;u&nbsp;pultu</h2><p class="t-lead">Po–pá 7:00–18:30, so 8:00–12:00.</p></div>
+        <a class="btn btn--primary" href="#objednavky">Objednat maso<svg class="m-arrow" viewBox="0 0 12 12" aria-hidden="true"><path class="m-arrow__stem" d="M1 6h8"/><path class="m-arrow__head" d="M4.5 2.5 8 6l-3.5 3.5"/></svg></a>
+      </div>
+      <p class="close__word" aria-hidden="true">Ve Výklenku</p>
+    </div>
+    <div class="closing__links">
+      <div class="grid">
+        <div class="span-3 stack-4 footer__brand">
+          <a class="nav__logo" href="#top" aria-label="Řeznictví Ve Výklenku, na začátek stránky"><img loading="lazy" src="img/logo.png" alt="Řeznictví Ve Výklenku" width="130" height="30"></a>
+          <p class="footer__lede">Tradiční české řeznictví v&nbsp;Praze&nbsp;7.</p>
+        </div>
+        <div class="span-3 footer__col"><h3>Prodejna</h3><ul><li><a href="https://mapy.cz/zakladni?q=Milady%20Hor%C3%A1kov%C3%A9%20689%2F6%2C%20Praha%207">Milady Horákové 689/6, Praha 7</a></li><li>Po–pá 7:00–18:30, so 8:00–12:00</li></ul></div>
+        <div class="span-3 footer__col"><h3>Kontakt</h3><ul><li><a href="tel:+420734770165">+420 734 770 165</a></li><li><a href="tel:+420603311849">+420 603 311 849</a></li><li><a href="mailto:masoano@centrum.cz">masoano@centrum.cz</a></li></ul></div>
+        <div class="span-3 footer__col footer__web"><h3>Na webu</h3><ul><li><a href="#nabidka">Nabídka</a></li><li><a href="#objednavky">Objednávky</a></li><li><a href="#prodejna">Prodejna</a></li></ul></div>
+      </div>
+      <div class="footer__legal">
+        <span>&copy; 2026 Řeznictví Ve Výklenku</span>
+      </div>
+    </div>
+  </div>
+</footer>
+
+<nav class="actionbar" aria-label="Rychlé akce">
+  <a class="btn btn--primary" href="#objednavky">Objednat maso</a>
+</nav>
+
+<script type="module" src="assets/system.js"></script>
+<script type="module" src="assets/motion/motion.js"></script>
+<script type="module" src="assets/layout/layout.js"></script>
+<script>
+/* "Otevřeno" line in Czech, from the hours in Prague time (system.js only writes English) */
+(function () {
+  var out = document.getElementById('otevreno'); if (!out) return;
+  var hours = { 1: [420, 1110], 2: [420, 1110], 3: [420, 1110], 4: [420, 1110], 5: [420, 1110], 6: [480, 720] };
+  var names = ['v neděli', 'v pondělí', 'v úterý', 've středu', 've čtvrtek', 'v pátek', 'v sobotu'];
+  var fmt = function (m) { return Math.floor(m / 60) + ':' + String(m % 60).padStart(2, '0'); };
+  var p = {}; new Intl.DateTimeFormat('en-US', { weekday: 'short', hour: '2-digit', minute: '2-digit', hourCycle: 'h23', timeZone: 'Europe/Prague' })
+    .formatToParts(new Date()).forEach(function (x) { p[x.type] = x.value; });
+  var day = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'].indexOf(p.weekday), now = (+p.hour % 24) * 60 + +p.minute;
+  var t = hours[day];
+  if (t && now >= t[0] && now < t[1]) { out.textContent = 'Otevřeno, dnes do ' + fmt(t[1]); return; }
+  for (var k = 0; k < 8; k++) {
+    var d = (day + k) % 7, s = hours[d];
+    if (!s || (k === 0 && now >= s[0])) continue;
+    out.textContent = 'Zavřeno, otevíráme ' + (k === 0 ? 'dnes' : k === 1 ? 'zítra' : names[d]) + ' v ' + fmt(s[0]); return;
+  }
+})();
+</script>
+</body>
+</html>
