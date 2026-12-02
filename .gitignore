@@ -9,19 +9,7 @@ img/*
 !img/w/
 !img/logo.png
 !img/favicon.png
+!img/logo-white.png
 
-# kit: jen soubory, které stránka načítá
-assets/**
-!assets/**/
-!assets/system.css
-!assets/system.js
-!assets/ui/cards.css
-!assets/ui/ui.js
-!assets/motion/motion.css
-!assets/motion/motion.js
-!assets/layout/layout.css
-!assets/layout/layout.js
-!assets/moments/moments.js
-!assets/moments/lib.js
-!assets/moments/picture-develops/moment.js
-!assets/moments/picture-develops/moment.css
+# kit skillu už stránka nepoužívá
+assets/
