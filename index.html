@@ -17,7 +17,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,300..800&family=Inter:wght@400..700&family=Caveat:wght@600;700&display=swap" rel="stylesheet">
 <link rel="preload" as="image" href="img/w/pult-hero.webp" imagesrcset="img/w/pult-hero-1280.webp 1280w, img/w/pult-hero.webp 1920w" imagesizes="100vw">
-<link rel="stylesheet" href="css/site.css?v=9">
+<link rel="stylesheet" href="css/site.css?v=12">
 </head>
 <body>
 <a class="skip" href="#obsah">Přeskočit na obsah</a>
@@ -112,12 +112,14 @@
             <li><button class="cut" type="button" data-i="4" aria-controls="niche"><span class="cut__no">05</span><span class="cut__nm">Drůbeží</span><span class="cut__dot" aria-hidden="true"></span></button>
               <div class="cut__media"><div><figure><img src="img/w/m-drubezi-600.webp" alt="Celé kuře na břidlicové desce" loading="lazy"><span class="niche__tag">Drůbeží</span></figure></div></div></li>
           </ul>
+          <div class="ideas ideas--list"><span class="ideas__k">Co z něj uvařit</span><div class="ideas__list" data-ideas></div></div>
           <div class="meat__foot rv">
             <p>Celé kusy, steaky i&nbsp;mleté. Řekněte řezníkovi, co chystáte.</p>
             <a class="ulink" href="tel:+420734770165">Zavolat do prodejny · <span class="nw">734 770 165</span></a>
           </div>
         </div>
-        <div class="niche" id="niche" aria-live="polite">
+        <div class="niche" id="niche">
+          <div class="niche__frame" aria-live="polite">
           <div class="niche__arch">
             <img class="on" src="img/w/m-hovezi.webp" alt="Hovězí steaky na prkně se sekáčkem" loading="lazy">
             <img src="img/w/m-veprove.webp" alt="Vepřové kotlety na dřevěném prkně" loading="lazy">
@@ -127,6 +129,8 @@
           </div>
           <span class="niche__tag" id="nicheTag">Hovězí</span>
           <span class="niche__count" aria-hidden="true"><b id="nicheNo">01</b> / 05</span>
+          </div>
+          <div class="ideas"><span class="ideas__k">Co z něj uvařit</span><div class="ideas__list" data-ideas></div></div>
         </div>
       </div>
     </div>
@@ -159,7 +163,10 @@
           <p class="eyebrow rv"><b>03</b> Skladba jídla</p>
           <h2 id="sk-h" class="split"><span class="ln"><span>Co bude</span></span> <span class="ln"><span><em>k jídlu?</em></span></span></h2>
         </div>
-        <p class="lead rv">Vyberte jídlo, nebo si poskládejte burger. Spočítáme, co koupit, a&nbsp;seznam si vezmete v&nbsp;mobilu rovnou k&nbsp;pultu.</p>
+        <div class="pitch rv">
+          <p class="pitch__k">Nákupní seznam na míru</p>
+          <p class="pitch__t">Vyberte jídlo, nebo si poskládejte burger. <mark>Spočítáme, co koupit</mark>, a&nbsp;seznam si vezmete <mark>v&nbsp;mobilu rovnou k&nbsp;pultu</mark>.</p>
+        </div>
       </div>
 
       <div class="seg rv" role="tablist" aria-label="Způsob skladby" id="seg" data-i="0">
@@ -245,6 +252,14 @@
             <a href="tel:+420734770165"><span class="nw">734 770 165</span></a>
           </div>
         </div>
+        <a class="card card--now" id="nowCard" href="tel:+420603311849" data-cur="Zavolat">
+          <div class="card__img"><img src="img/w/m-hovezi.webp" alt="Hovězí steaky na prkně se sekáčkem" loading="lazy"><span class="card__no">Na objednávku</span><span class="card__now" id="nowWhen">Celý rok</span></div>
+          <div class="card__body">
+            <h3>Větší nákup si řekněte předem</h3>
+            <p>Na oslavu, sváteční stůl i&nbsp;víkendové grilování. Zavolejte a&nbsp;maso budete mít u&nbsp;pultu nachystané.</p>
+            <span class="call">Zavolat 603 311 849 <span>→</span></span>
+          </div>
+        </a>
         <a class="card" href="tel:+420603311849" data-cur="Zavolat">
           <div class="card__img"><img src="img/w/gril.webp" srcset="img/w/gril-480.webp 480w, img/w/gril.webp 720w" sizes="(max-width: 760px) 100vw, 34vw" alt="Naložená krkovička na grilu" loading="lazy"><span class="card__no">Na gril</span></div>
           <div class="card__body">
@@ -261,14 +276,19 @@
             <span class="call">Zavolat 734 770 165 <span>→</span></span>
           </div>
         </a>
-        <a class="card" href="tel:+420603311849" data-cur="Zavolat">
-          <div class="card__img"><img src="img/w/jehneci.webp" srcset="img/w/jehneci-480.webp 480w, img/w/jehneci.webp 768w" sizes="(max-width: 760px) 100vw, 34vw" alt="Jehněčí maso na řeznickém prkně se sekáčkem a nožem" loading="lazy" style="object-position:50% 60%"><span class="card__no">Velikonoce</span></div>
-          <div class="card__body">
-            <h3>Jehněčí a skopové na Velikonoce</h3>
-            <p>Každé jaro bereme objednávky velikonočního jehněčího a&nbsp;skopového masa, po telefonu i&nbsp;osobně v&nbsp;prodejně.</p>
-            <span class="call">Zavolat 603 311 849 <span>→</span></span>
-          </div>
-        </a>
+        <div class="card card--year">
+          <p class="year__k">Rok u pultu</p>
+          <h3>Co se hodí kdy</h3>
+          <ol class="year" id="year">
+            <li data-s="zima"><span>Leden až březen</span><b>Vývar, guláš a&nbsp;svíčková</b></li>
+            <li data-s="velikonoce"><span>Před Velikonocemi</span><b>Jehněčí a&nbsp;skopové</b></li>
+            <li data-s="gril"><span>Duben až září</span><b>Steaky a&nbsp;naložené maso na gril</b></li>
+            <li data-s="podzim"><span>Říjen a listopad</span><b>Pečeně a&nbsp;nedělní obědy</b></li>
+            <li data-s="vanoce"><span>Před Vánoci</span><b>Maso na sváteční stůl</b></li>
+            <li data-s="silvestr"><span>Na Silvestra</span><b>Uzeniny na chlebíčky a&nbsp;mísy</b></li>
+          </ol>
+          <p class="year__f">Objednávky bereme celý rok, po telefonu i&nbsp;u&nbsp;pultu.</p>
+        </div>
       </div>
       <div class="orders__bar" aria-hidden="true"><i id="bar"></i></div>
     </div>
@@ -294,12 +314,12 @@
         <p class="lead rv">Bílé kachlíky, plný pult a&nbsp;cenovky psané rukou. Na Milady Horákové 689/6.</p>
       </div>
       <div class="arcade rv" id="arcade">
-        <button class="arc on" type="button" data-cur="Otevřít" aria-label="Fotka 1: pult"><img src="img/w/prodejna-21.webp" srcset="img/w/prodejna-21-480.webp 480w, img/w/prodejna-21.webp 800w" sizes="(max-width: 760px) 78vw, 50vw" alt="Prodejna s dlouhým chladicím pultem a regály" loading="lazy"><span class="arc__no">1</span><span class="arc__cap">Pult</span></button>
-        <button class="arc" type="button" data-cur="Otevřít" aria-label="Fotka 2: výloha"><img src="img/w/prodejna-81.webp" srcset="img/w/prodejna-81-480.webp 480w, img/w/prodejna-81.webp 800w" sizes="(max-width: 760px) 78vw, 50vw" alt="Výloha s logem býka" loading="lazy"><span class="arc__no">2</span><span class="arc__cap">Výloha</span></button>
-        <button class="arc" type="button" data-cur="Otevřít" aria-label="Fotka 3: uzeniny"><img src="img/w/pult-uzeniny.webp" srcset="img/w/pult-uzeniny-480.webp 480w, img/w/pult-uzeniny.webp 800w" sizes="(max-width: 760px) 78vw, 50vw" alt="Uzeniny a salámy v chladicím pultu s cenovkami" loading="lazy"><span class="arc__no">3</span><span class="arc__cap">Uzeniny</span></button>
-        <button class="arc" type="button" data-cur="Otevřít" aria-label="Fotka 4: špalek"><img src="img/w/prodejna-71.webp" srcset="img/w/prodejna-71-480.webp 480w, img/w/prodejna-71.webp 800w" sizes="(max-width: 760px) 78vw, 50vw" alt="Vstup do prodejny a řeznický špalek" loading="lazy"><span class="arc__no">4</span><span class="arc__cap">Špalek</span></button>
-        <button class="arc" type="button" data-cur="Otevřít" aria-label="Fotka 5: regály"><img src="img/w/prodejna-31.webp" srcset="img/w/prodejna-31-480.webp 480w, img/w/prodejna-31.webp 800w" sizes="(max-width: 760px) 78vw, 50vw" alt="Regály s omáčkami, kořením a nápoji" loading="lazy"><span class="arc__no">5</span><span class="arc__cap">Regály</span></button>
-        <button class="arc" type="button" data-cur="Otevřít" aria-label="Fotka 6: pečivo"><img src="img/w/prodejna-6.webp" srcset="img/w/prodejna-6-480.webp 480w, img/w/prodejna-6.webp 800w" sizes="(max-width: 760px) 78vw, 50vw" alt="Pečivo u pultu prodejny" loading="lazy"><span class="arc__no">6</span><span class="arc__cap">Pečivo</span></button>
+        <button class="arc on" type="button" data-cur="Otevřít" aria-label="Fotka 1 z 6"><img src="img/w/prodejna-21.webp" srcset="img/w/prodejna-21-480.webp 480w, img/w/prodejna-21.webp 800w" sizes="(max-width: 760px) 78vw, 50vw" alt="Prodejna s dlouhým chladicím pultem a regály" loading="lazy"><span class="arc__no">1</span><span class="arc__cap" aria-hidden="true">Dobrý den!</span></button>
+        <button class="arc" type="button" data-cur="Otevřít" aria-label="Fotka 2 z 6"><img src="img/w/prodejna-81.webp" srcset="img/w/prodejna-81-480.webp 480w, img/w/prodejna-81.webp 800w" sizes="(max-width: 760px) 78vw, 50vw" alt="Výloha s logem býka" loading="lazy"><span class="arc__no">2</span><span class="arc__cap" aria-hidden="true">Co to bude?</span></button>
+        <button class="arc" type="button" data-cur="Otevřít" aria-label="Fotka 3 z 6"><img src="img/w/pult-uzeniny.webp" srcset="img/w/pult-uzeniny-480.webp 480w, img/w/pult-uzeniny.webp 800w" sizes="(max-width: 760px) 78vw, 50vw" alt="Uzeniny a salámy v chladicím pultu s cenovkami" loading="lazy"><span class="arc__no">3</span><span class="arc__cap" aria-hidden="true">Kolik deka?</span></button>
+        <button class="arc" type="button" data-cur="Otevřít" aria-label="Fotka 4 z 6"><img src="img/w/prodejna-71.webp" srcset="img/w/prodejna-71-480.webp 480w, img/w/prodejna-71.webp 800w" sizes="(max-width: 760px) 78vw, 50vw" alt="Vstup do prodejny a řeznický špalek" loading="lazy"><span class="arc__no">4</span><span class="arc__cap" aria-hidden="true">Nakrájet?</span></button>
+        <button class="arc" type="button" data-cur="Otevřít" aria-label="Fotka 5 z 6"><img src="img/w/prodejna-31.webp" srcset="img/w/prodejna-31-480.webp 480w, img/w/prodejna-31.webp 800w" sizes="(max-width: 760px) 78vw, 50vw" alt="Regály s omáčkami, kořením a nápoji" loading="lazy"><span class="arc__no">5</span><span class="arc__cap" aria-hidden="true">Ještě něco?</span></button>
+        <button class="arc" type="button" data-cur="Otevřít" aria-label="Fotka 6 z 6"><img src="img/w/prodejna-6.webp" srcset="img/w/prodejna-6-480.webp 480w, img/w/prodejna-6.webp 800w" sizes="(max-width: 760px) 78vw, 50vw" alt="Pečivo u pultu prodejny" loading="lazy"><span class="arc__no">6</span><span class="arc__cap" aria-hidden="true">Tak zase příště!</span></button>
       </div>
       <div class="arcade__foot">
         <span class="arcade__count" id="arcCount">01 / 06</span>
@@ -390,6 +410,7 @@
       <img src="img/logo-white.png" alt="Řeznictví Ve Výklenku" width="121" height="28" loading="lazy">
       <nav aria-label="Patička"><a href="#maso">Maso</a><a href="#uzeniny">Uzeniny</a><a href="#skladba">Skladba jídla</a><a href="#objednavky">Objednávky</a><a href="#prodejna">Prodejna</a><a href="#kontakt">Kontakt</a></nav>
       <span>© 2026 Řeznictví Ve Výklenku</span>
+      <a class="foot__top" href="#top">Nahoru <span aria-hidden="true">↑</span></a>
     </div>
     <p class="foot__credit">Ilustrační fotografie masa a uzenin: Unsplash.</p>
   </div>
@@ -402,8 +423,8 @@
 </div>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
-<script src="js/site.js?v=9" defer></script>
-<script src="js/burger-art.js?v=9" defer></script>
-<script src="js/skladba.js?v=9" defer></script>
+<script src="js/site.js?v=12" defer></script>
+<script src="js/burger-art.js?v=12" defer></script>
+<script src="js/skladba.js?v=12" defer></script>
 </body>
 </html>

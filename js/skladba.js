@@ -304,6 +304,27 @@
     $$('.dish', dishesEl).forEach(b => b.setAttribute('aria-pressed', b.dataset.id === id));
     showReceipt(mealList(id, st.osob), print);
   }
+  /* maso → skladba: co z vybraného druhu masa uvařit */
+  const ideaBoxes = $$('[data-ideas]'), CUTS = ['hovězí', 'vepřové', 'telecí', 'jehněčí', 'drůbeží'];
+  const SHORT = { svickova: 'Svíčková', gulas: 'Guláš', rizek: 'Řízek', steak: 'Steak', gril: 'Grilovačka', tatarak: 'Tatarák', kure: 'Pečená stehna', licka: 'Líčka na víně' };
+  function paintIdeas(i) {
+    const ms = MEALS.filter(m => m.meat === CUTS[i]);
+    /* na telefonu patří tipy pod fotku rozbaleného druhu masa */
+    const listBox = $('.ideas--list'), host = $$('#cuts > li')[i], inner = host && $('.cut__media > div', host);
+    if (listBox && inner) inner.append(listBox);
+    ideaBoxes.forEach(box => {
+      box.innerHTML = ms.length ? ms.map(m => `<button class="idea" type="button" data-meal="${m.id}" aria-label="${m.nm}: spočítat nákup">${SHORT[m.id] || m.nm}<svg viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M4 10h12m-5-5 5 5-5 5" stroke="currentColor" stroke-width="1.6"/></svg></button>`).join('') : '<span class="ideas__none">S přípravou poradí řezník u pultu.</span>';
+      if (!reduce) $$('.idea', box).forEach((b, k) => b.animate([{ opacity: 0, transform: 'translateY(8px)' }, { opacity: 1, transform: 'none' }], { duration: 360, delay: k * 40, fill: 'backwards', easing: 'cubic-bezier(.2,.8,.2,1)' }));
+      box.onclick = e => {
+        const b = e.target.closest('[data-meal]'); if (!b) return;
+        setTab(0); pickMeal(b.dataset.meal, true);
+        $('#skladba').scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'start' });
+      };
+    });
+  }
+  paintIdeas(0);
+  document.addEventListener('vv:cut', e => paintIdeas(e.detail));
+
   dishesEl.addEventListener('click', e => {
     const b = e.target.closest('.dish'); if (!b) return;
     pickMeal(b.dataset.id, true);
