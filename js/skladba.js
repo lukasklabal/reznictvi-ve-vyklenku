@@ -8,7 +8,8 @@
   const P = {
     ks: ['ks', 'ks', 'ks'], plat: ['plátek', 'plátky', 'plátků'], kol: ['kolečko', 'kolečka', 'koleček'],
     str: ['stroužek', 'stroužky', 'stroužků'], kra: ['krajíc', 'krajíce', 'krajíců'], list: ['list', 'listy', 'listů'],
-    os: ['osobu', 'osoby', 'osob'], bur: ['burger', 'burgery', 'burgerů']
+    os: ['osobu', 'osoby', 'osob'], bur: ['burger', 'burgery', 'burgerů'],
+    vr: ['vrstva', 'vrstvy', 'vrstev'], pol: ['položka', 'položky', 'položek']
   };
   const pl = (n, f) => f[n === 1 ? 0 : (n >= 2 && n <= 4 ? 1 : 2)];
   function fmtQ(total, u) {
@@ -139,7 +140,7 @@
   const MAX = 12;
 
   /* ---------- stav ---------- */
-  const st = { tab: 0, meal: null, osob: 4, bun: 'bs', layers: [], burgeru: 4, receipt: null, burgerReady: false };
+  const st = { tab: -1, meal: null, osob: 4, bun: 'bs', layers: [], burgeru: 4, per: 1, name: '', receipt: null, burgerReady: false };
 
   /* ==========================================================================
      Seznamy
@@ -151,7 +152,7 @@
     return { code: `m.${id}.${n}`, title: m.nm, sub: `pro ${n} ${pl(n, P.os)}`, shop, other };
   }
   function burgerList() {
-    const n = st.burgeru, shop = [], other = [], cnt = {};
+    const lidi = st.burgeru, n = lidi * st.per, shop = [], other = [], cnt = {};
     st.layers.forEach(l => cnt[l.id] = (cnt[l.id] || 0) + 1);
     const push = (def, q) => (def.w === ELSE ? other : shop).push({ n: def.ln || def.nm, q, ask: def.w === ASK });
     Object.keys(ING).forEach(id => {
@@ -165,13 +166,23 @@
     if (st.layers.some(l => ING[l.id].meat)) shop.push({ n: 'Sůl a pepř na maso', q: 'dle chuti', ask: false });
     /* maso vždy nahoře */
     shop.sort((a, b) => (/burger|Krkovi/.test(b.n) ? 1 : 0) - (/burger|Krkovi/.test(a.n) ? 1 : 0));
-    return { code: `b.${n}.${st.bun}.${st.layers.map(l => l.id).join('-')}`, title: burgerName(), sub: `${n} ${pl(n, P.bur)} podle vás`, shop, other };
+    return { code: burgerCode(), title: burgerName(), sub: `${n} ${pl(n, P.bur)} pro ${lidi} ${pl(lidi, P.os)}`, shop, other };
   }
 
   /* ==========================================================================
      Účtenka
      ========================================================================== */
   const feed = $('#feed'), tillAct = $('#tillAct'), tillEmpty = $('#tillEmpty');
+  const tool = $('#tool'), grid = $('#buildGrid'), draft = $('#draft'), rBack = $('#rBack'), flow = $$('#flow li');
+  /* vpravo je vždy jedna věc: nápověda, rozepsaný burger, nebo hotový seznam */
+  function syncTill() {
+    const isB = !!st.receipt && st.receipt.code[0] === 'b';
+    draft.hidden = !(st.tab === 1 && !isB);
+    tillEmpty.hidden = !!st.receipt || !draft.hidden;
+    rBack.hidden = !isB;
+    const step = st.tab < 0 ? 0 : st.receipt ? 2 : 1;
+    flow.forEach((li, k) => { li.classList.toggle('on', k === step); li.classList.toggle('done', k < step); });
+  }
   const esc = s => s.replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
   const checkedOf = code => { try { return JSON.parse(localStorage.getItem('vv:' + code)) || []; } catch (e) { return []; } };
   function rows(list, off, checked) {
@@ -181,29 +192,29 @@
     st.receipt = r;
     const ch = checkedOf(r.code), anyAsk = r.shop.some(i => i.ask);
     const html = `<div class="receipt${print && !reduce ? ' print' : ''}">
-      <img class="receipt__logo" src="img/logo.png" alt="Řeznictví Ve Výklenku" width="113" height="26">
+      <img class="receipt__logo" src="img/logo.png" alt="Řeznictví Ve Výklenku" width="200" height="46">
       <p class="receipt__k">Nákupní seznam</p>
       <p class="receipt__t">${esc(r.title)}</p>
       <p class="receipt__for">${esc(r.sub)}</p>
       <hr>
-      <h4><i></i>U nás v řeznictví</h4>
+      <h4>U nás v řeznictví<span>${r.shop.length} ${pl(r.shop.length, P.pol)}</span></h4>
       <ul class="rl">${rows(r.shop, 0, ch)}</ul>
       ${anyAsk ? '<p class="receipt__note"><sup>*</sup> Podle denní nabídky, zeptejte se u pultu.</p>' : ''}
-      ${r.other.length ? `<hr><h4 class="else"><i></i>Jinde</h4><ul class="rl">${rows(r.other, 100, ch)}</ul>` : ''}
+      ${r.other.length ? `<hr><h4 class="else">Jinde<span>${r.other.length} ${pl(r.other.length, P.pol)}</span></h4><ul class="rl">${rows(r.other, 100, ch)}</ul>` : ''}
       <hr>
       <p class="receipt__foot"><b>Milady Horákové 689/6, Praha 7</b>Po–pá 7:00–18:30 · So 8:00–12:00<br>603 311 849 · 734 770 165</p>
       <div class="receipt__bar" aria-hidden="true"></div>
       <p class="receipt__thx">Ať vám chutná!</p>
+      <p class="receipt__rate"><a href="${GOOGLE}" target="_blank" rel="noopener">Chutnalo? Dejte nám hvězdičky na Googlu <span aria-hidden="true">★★★★★</span></a></p>
     </div>`;
-    tillEmpty.hidden = true;
     const old = $('.receipt', feed); if (old) old.remove();
     feed.insertAdjacentHTML('beforeend', html);
-    tillAct.hidden = false;
+    tillAct.hidden = false; syncTill();
     history.replaceState(null, '', '#seznam=' + r.code);
   }
   function clearReceipt() {
     const old = $('.receipt', feed); if (old) old.remove();
-    st.receipt = null; tillEmpty.hidden = false; tillAct.hidden = true;
+    st.receipt = null; tillAct.hidden = true; syncTill();
     history.replaceState(null, '', location.pathname + location.search);
   }
   feed.addEventListener('change', e => {
@@ -248,8 +259,8 @@
     x.font = F.body;
     const groups = [['U NÁS V ŘEZNICTVÍ', r.shop, red]]; if (r.other.length) groups.push(['JINDE', r.other, ink]);
     let hh = 0;
-    groups.forEach(([, list]) => { hh += 90; list.forEach(it => { x.font = F.qty; const qw = x.measureText(it.q).width; x.font = F.body; hh += wrap(x, it.n + (it.ask ? ' *' : ''), W - pad * 2 - 70 - qw - 30).length * 44 + 30; }); hh += 40; });
-    const Hh = 470 + hh + 360;
+    groups.forEach(([, list]) => { hh += 112; list.forEach(it => { x.font = F.qty; const qw = x.measureText(it.q).width; x.font = F.body; hh += wrap(x, it.n + (it.ask ? ' *' : ''), W - pad * 2 - 70 - qw - 30).length * 44 + 30; }); hh += 40; });
+    const Hh = 530 + hh + 360;
     c.width = W; c.height = Hh;
     /* papír se zubatým okrajem */
     x.fillStyle = '#0e0c0b'; x.fillRect(0, 0, W, Hh);
@@ -257,7 +268,7 @@
     for (let i = W - 30; i > 30; i -= 34) { x.lineTo(i - 17, Hh - 34); x.lineTo(i - 34, Hh - 60); }
     x.closePath(); x.fill();
     let y = 110;
-    if (logo.naturalWidth) { const lw = 380, lh = lw * logo.naturalHeight / logo.naturalWidth; x.drawImage(logo, (W - lw) / 2, y, lw, lh); y += lh + 62; }
+    if (logo.naturalWidth) { const lw = 560, lh = lw * logo.naturalHeight / logo.naturalWidth; x.drawImage(logo, (W - lw) / 2, y, lw, lh); y += lh + 62; }
     x.textAlign = 'center'; x.fillStyle = muted; x.font = F.lab; try { x.letterSpacing = '7px'; } catch (e) { /* starší prohlížeč */ }
     x.fillText('NÁKUPNÍ SEZNAM', W / 2, y); y += 100; try { x.letterSpacing = '0px'; } catch (e) { /* nic */ }
     x.fillStyle = red; x.font = '700 104px Caveat, cursive'; x.fillText(r.title, W / 2, y, W - pad * 2); y += 58;
@@ -265,9 +276,11 @@
     const dash = () => { x.strokeStyle = 'rgba(29,26,23,.3)'; x.lineWidth = 3; x.setLineDash([12, 10]); x.beginPath(); x.moveTo(pad, y); x.lineTo(W - pad, y); x.stroke(); x.setLineDash([]); };
     groups.forEach(([label, list, col]) => {
       dash(); y += 62;
-      x.textAlign = 'left'; x.fillStyle = col; x.beginPath(); x.arc(pad + 9, y - 9, 9, 0, 7); x.fill();
-      x.fillStyle = ink; x.font = F.lab; try { x.letterSpacing = '5px'; } catch (e) { /* nic */ } x.fillText(label, pad + 32, y); try { x.letterSpacing = '0px'; } catch (e) { /* nic */ }
-      y += 28;
+      y += 12;
+      x.fillStyle = col; x.beginPath(); if (x.roundRect) x.roundRect(pad - 18, y - 46, W - pad * 2 + 36, 68, 12); else x.rect(pad - 18, y - 46, W - pad * 2 + 36, 68); x.fill();
+      x.textAlign = 'left'; x.fillStyle = col === red ? '#fff' : '#f7f2e8'; x.font = '800 31px Inter, sans-serif'; try { x.letterSpacing = '5px'; } catch (e) { /* nic */ } x.fillText(label, pad + 6, y); try { x.letterSpacing = '1px'; } catch (e) { /* nic */ }
+      x.font = '600 24px Inter, sans-serif'; x.textAlign = 'right'; x.globalAlpha = .85; x.fillText(`${list.length} ${pl(list.length, P.pol)}`, W - pad - 6, y - 2); x.globalAlpha = 1; x.textAlign = 'left'; try { x.letterSpacing = '0px'; } catch (e) { /* nic */ }
+      y += 38;
       list.forEach(it => {
         x.font = F.qty; const qw = x.measureText(it.q).width;
         x.font = F.body; const lines = wrap(x, it.n + (it.ask ? ' *' : ''), W - pad * 2 - 70 - qw - 30);
@@ -298,9 +311,12 @@
      A · výběr jídla
      ========================================================================== */
   const dishesEl = $('#dishes');
-  dishesEl.innerHTML = MEALS.map((m, i) => `<button class="dish" type="button" data-id="${m.id}" aria-pressed="false"><span class="dish__top"><span class="dish__no">${String(i + 1).padStart(2, '0')}</span><span class="dish__meat">${m.meat}</span></span><span><span class="dish__nm">${m.nm}</span><span class="dish__sub">${m.sub}</span></span></button>`).join('');
+  dishesEl.innerHTML = MEALS.map(m => `<button class="dish" type="button" data-id="${m.id}" aria-pressed="false"><span class="dish__pic"><img src="img/w/jidla/${m.id}.webp" alt="" width="800" height="600" loading="lazy"></span><span class="dish__meat">${m.meat}</span><span class="dish__ok" aria-hidden="true">✓</span><span class="dish__txt"><span class="dish__nm">${m.nm}</span><span class="dish__sub">${m.sub}</span></span></button>`).join('');
   function pickMeal(id, print) {
     st.meal = id;
+    dishesEl.classList.add('picked'); $('#mShare').hidden = false;
+    $('#peoplePic').innerHTML = `<img src="img/w/jidla/${id}.webp" alt="">`;
+    $('#peopleNm').textContent = MEALS.find(x => x.id === id).nm;
     $$('.dish', dishesEl).forEach(b => b.setAttribute('aria-pressed', b.dataset.id === id));
     showReceipt(mealList(id, st.osob), print);
   }
@@ -313,7 +329,7 @@
     const listBox = $('.ideas--list'), host = $$('#cuts > li')[i], inner = host && $('.cut__media > div', host);
     if (listBox && inner) inner.append(listBox);
     ideaBoxes.forEach(box => {
-      box.innerHTML = ms.length ? ms.map(m => `<button class="idea" type="button" data-meal="${m.id}" aria-label="${m.nm}: spočítat nákup">${SHORT[m.id] || m.nm}<svg viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M4 10h12m-5-5 5 5-5 5" stroke="currentColor" stroke-width="1.6"/></svg></button>`).join('') : '<span class="ideas__none">S přípravou poradí řezník u pultu.</span>';
+      box.innerHTML = ms.length ? ms.map(m => `<button class="idea" type="button" data-meal="${m.id}" aria-label="${m.nm}: připravit nákupní seznam">${SHORT[m.id] || m.nm}<svg viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M4 10h12m-5-5 5 5-5 5" stroke="currentColor" stroke-width="1.6"/></svg></button>`).join('') : '<span class="ideas__none">S přípravou poradí řezník u pultu.</span>';
       if (!reduce) $$('.idea', box).forEach((b, k) => b.animate([{ opacity: 0, transform: 'translateY(8px)' }, { opacity: 1, transform: 'none' }], { duration: 360, delay: k * 40, fill: 'backwards', easing: 'cubic-bezier(.2,.8,.2,1)' }));
       box.onclick = e => {
         const b = e.target.closest('[data-meal]'); if (!b) return;
@@ -338,6 +354,7 @@
     const set = v => {
       v = Math.min(20, Math.max(1, v)); if (v === st[key]) return; st[key] = v; paint();
       if (key === 'osob' && st.meal && st.tab === 0) showReceipt(mealList(st.meal, v), false);
+      if (key === 'burgeru') paintTot();
       if (key === 'burgeru' && st.receipt && st.receipt.code[0] === 'b') showReceipt(burgerList(), false);
     };
     minus.addEventListener('click', () => set(st[key] - 1));
@@ -351,41 +368,64 @@
   const pal = $('#pal'), burgerEl = $('#burger'), view = $('#stageView'), hintEl = $('#stageHint'), nameEl = $('#burgerName'), hEl = $('#burgerH');
   const WHERE = { [SHOP]: ['shop', 'u nás'], [ASK]: ['ask', 'u pultu na dotaz'], [ELSE]: ['else', 'jinde'] };
   const keyOf = id => ING[id].cat === 'bun' ? 'top:' + id : ING[id].k;
-  pal.innerHTML = '<p class="step"><b>1</b> Přidávejte vrstvy</p>' +
-    `<div class="pgrid"><div class="ptabs" id="ptabs" role="tablist" aria-label="Druh vrstvy"><span class="ptabs__ink" aria-hidden="true"></span>${CATS.map(([cat, label], i) => `<button class="ptab" type="button" role="tab" id="ptab-${cat}" aria-controls="tiles-${cat}" aria-selected="${i === 1}" tabindex="${i === 1 ? 0 : -1}" data-cat="${cat}">${label}<i aria-hidden="true"></i></button>`).join('')}</div>` +
-    `<div class="ings">${CATS.map(([cat, label], i) => `<div class="ings__grp" id="tiles-${cat}" role="${cat === 'bun' ? 'radiogroup' : 'group'}" aria-label="${label}" data-cat="${cat}"${i === 1 ? '' : ' hidden'}>${Object.keys(ING).filter(id => ING[id].cat === cat).map(id => {
+  const TIPS = {
+    bun: 'Základ, který všechno podrží. Vyberte jednu.',
+    maso: 'Hovězí burger 150 g, nebo plátek krkovičky. Klidně obojí, klidně dvakrát.',
+    syr: 'Plátek sýra se na teplém mase rozteče.',
+    uz: 'Slanina, šunka, chorizo nebo prosciutto od našeho pultu.',
+    zel: 'Něco čerstvého a křupavého k masu.',
+    om: 'Stačí jedna nebo dvě, ať je pořád cítit maso.',
+    top: 'Tečka na konec. Pak už jen přiklopit.'
+  };
+  let cat = 'bun';
+  const ptabs = $('#ptabs');
+  ptabs.innerHTML = '<span class="ptabs__ink" aria-hidden="true"></span>' + CATS.map(([c, label], i) => `<button class="ptab" type="button" role="tab" id="ptab-${c}" aria-controls="tiles-${c}" aria-selected="${c === cat}" tabindex="${c === cat ? 0 : -1}" data-cat="${c}"><b>${i + 1}</b>${label}</button>`).join('');
+  pal.innerHTML = '<div class="pal__head"><p class="pal__k" id="palK"></p><h3 class="pal__t" id="palT"></h3><p class="pal__d" id="palD"></p></div>' +
+    `<p class="pal__full" id="palFull" role="status"><b>A dost, víc se tam nevejde!</b> ${MAX} vrstev je strop. S&nbsp;další byste burger nedostali do pusy. Chcete něco vyměnit? Nejdřív jednu vrstvu vyndejte: tlačítkem − u&nbsp;suroviny, nebo kliknutím přímo na ni v&nbsp;burgeru.</p>` +
+    `<div class="ings">${CATS.map(([c, label]) => `<div class="ings__grp" id="tiles-${c}" role="${c === 'bun' ? 'radiogroup' : 'group'}" aria-label="${label}" data-cat="${c}"${c === cat ? '' : ' hidden'}>${Object.keys(ING).filter(id => ING[id].cat === c).map(id => {
       const d = ING[id], w = WHERE[d.w];
-      return `<button class="ing" type="button" ${cat === 'bun' ? `role="radio" aria-checked="${id === st.bun}" data-bun="${id}"` : `data-add="${id}" aria-label="Přidat: ${d.nm}"`}><span class="ing__pic"><canvas width="384" height="180" data-thumb="${keyOf(id)}"></canvas></span><span class="ing__nm">${d.ch || d.nm}</span><span class="ing__w ing__w--${w[0]}">${w[1]}</span><em>${cat === 'bun' ? '✓' : ''}</em></button>`;
-    }).join('')}</div>`).join('')}</div></div>` +
-    '<div class="mine"><h3>Ve vašem burgeru, odspodu <span id="mineN"></span></h3><ol class="mine__list" id="mine"></ol></div>';
-  const ptabs = $('#ptabs'), ink = $('.ptabs__ink', ptabs), mine = $('#mine'), mineN = $('#mineN');
+      return `<div class="ingw"><button class="ing" type="button" ${c === 'bun' ? `role="radio" aria-checked="${id === st.bun}" data-bun="${id}"` : `data-add="${id}" aria-label="Přidat: ${d.nm}"`}><span class="ing__pic"><canvas width="384" height="180" data-thumb="${keyOf(id)}"></canvas></span><span class="ing__nm">${d.ch || d.nm}</span><span class="ing__w ing__w--${w[0]}">${w[1]}</span><em>${c === 'bun' ? '✓' : ''}</em></button>${c === 'bun' ? '' : `<button class="ing__rm" type="button" data-rm="${id}" aria-label="Odebrat: ${d.nm}" tabindex="-1">−</button>`}</div>`;
+    }).join('')}</div>`).join('')}</div>` +
+    '<div class="pal__nav"><button class="mini" type="button" id="palPrev">← Zpět</button><button class="btn btn--sm btn--ghost" type="button" id="palNext"></button></div>';
+  const ink = $('.ptabs__ink', ptabs), mine = $('#mine'), mineN = $('#mineN');
+  const palFull = $('#palFull'), capEl = $('#cap'), capT = $('#capT');
+  const palK = $('#palK'), palT = $('#palT'), palD = $('#palD'), palPrev = $('#palPrev'), palNext = $('#palNext');
+
 
   /* náhled ingredience: stejná bitmapa jako v burgeru, oříznutá na obsah */
   const boxes = new Map();
+  function boxOf(key, src) {
+    let bb = boxes.get(key);
+    if (!bb) {
+      bb = [0, 0, src.width, src.height];
+      try {
+        const w = 170, h = Math.round(A.art(key).H / 2), t = document.createElement('canvas'); t.width = w; t.height = h;
+        const x = t.getContext('2d'); x.drawImage(src, 0, 0, w, h);
+        const px = x.getImageData(0, 0, w, h).data; let x0 = w, y0 = h, x1 = 0, y1 = 0;
+        for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) if (px[(j * w + i) * 4 + 3] > 150) { if (i < x0) x0 = i; if (i > x1) x1 = i; if (j < y0) y0 = j; if (j > y1) y1 = j; }
+        if (x1 > x0) { const fx = src.width / w, fy = src.height / h; bb = [x0 * fx, y0 * fy, (x1 - x0 + 1) * fx, (y1 - y0 + 1) * fy]; }
+      } catch (e) { /* bitmapu nejde přečíst: vykreslí se celá */ }
+      boxes.set(key, bb);
+    }
+    return bb;
+  }
+  const fit = (cv, bb) => Math.min(cv.width * .92 / bb[2], cv.height * .86 / bb[3]);
   function thumb(cv) {
-    const key = cv.dataset.thumb, a = A.art(key);
+    const key = cv.dataset.thumb;
     A.bitmap(key).then(src => {
-      let bb = boxes.get(key);
-      if (!bb) {
-        bb = [0, 0, src.width, src.height];
-        try {
-          const w = 170, h = Math.round(a.H / 2), t = document.createElement('canvas'); t.width = w; t.height = h;
-          const x = t.getContext('2d'); x.drawImage(src, 0, 0, w, h);
-          const px = x.getImageData(0, 0, w, h).data; let x0 = w, y0 = h, x1 = 0, y1 = 0;
-          for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) if (px[(j * w + i) * 4 + 3] > 150) { if (i < x0) x0 = i; if (i > x1) x1 = i; if (j < y0) y0 = j; if (j > y1) y1 = j; }
-          if (x1 > x0) { const fx = src.width / w, fy = src.height / h; bb = [x0 * fx, y0 * fy, (x1 - x0 + 1) * fx, (y1 - y0 + 1) * fy]; }
-        } catch (e) { /* bitmapu nejde přečíst: vykreslí se celá */ }
-        boxes.set(key, bb);
-      }
-      const c = cv.getContext('2d'), k = Math.min(cv.width * .92 / bb[2], cv.height * .86 / bb[3]);
+      const bb = boxOf(key, src), c = cv.getContext('2d'), k = fit(cv, bb);
       c.clearRect(0, 0, cv.width, cv.height);
       c.drawImage(src, bb[0], bb[1], bb[2], bb[3], (cv.width - bb[2] * k) / 2, (cv.height - bb[3] * k) / 2, bb[2] * k, bb[3] * k);
     }).catch(() => {});
   }
-  let cat = 'maso';
   const moveInk = () => { const t = $(`.ptab[data-cat="${cat}"]`, ptabs); ink.style.width = t.offsetWidth + 'px'; ink.style.height = t.offsetHeight + 'px'; ink.style.transform = `translate(${t.offsetLeft}px,${t.offsetTop}px)`; };
   function showCat(c, focus) {
-    cat = c;
+    cat = c; pal.dataset.cat = c;
+    const ci = CATS.findIndex(x => x[0] === c), last = ci === CATS.length - 1;
+    palK.textContent = `Krok ${ci + 1} ze ${CATS.length}`; palT.textContent = CATS[ci][1]; palD.textContent = TIPS[c];
+    palPrev.disabled = ci === 0;
+    palNext.innerHTML = (last ? 'Připravit nákupní seznam' : 'Další: ' + CATS[ci + 1][1]) + ' <svg viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M4 10h12m-5-5 5 5-5 5" stroke="currentColor" stroke-width="1.6"/></svg>';
+    palNext.classList.toggle('btn--ghost', !last);
     $$('.ptab', ptabs).forEach(t => { const on = t.dataset.cat === c; t.setAttribute('aria-selected', on); t.tabIndex = on ? 0 : -1; if (on && focus) t.focus(); });
     moveInk();
     const t = $(`.ptab[data-cat="${c}"]`, ptabs);
@@ -394,7 +434,7 @@
       const on = g.dataset.cat === c; g.hidden = !on; if (!on) return;
       g.scrollLeft = 0;
       $$('canvas[data-thumb]', g).forEach(cv => { if (!cv._d) { cv._d = 1; thumb(cv); } });
-      if (!reduce) $$('.ing', g).forEach((b, i) => b.animate([{ opacity: 0, transform: 'translateY(16px) scale(.95)' }, { opacity: 1, transform: 'none' }], { duration: 440, delay: i * 38, easing: 'cubic-bezier(.2,.8,.2,1)', fill: 'backwards' }));
+      if (!reduce) $$('.ingw', g).forEach((b, i) => b.animate([{ opacity: 0, transform: 'translateY(16px) scale(.95)' }, { opacity: 1, transform: 'none' }], { duration: 440, delay: i * 38, easing: 'cubic-bezier(.2,.8,.2,1)', fill: 'backwards' }));
     });
   }
   ptabs.addEventListener('click', e => { const t = e.target.closest('.ptab'); if (t && t.dataset.cat !== cat) showCat(t.dataset.cat); });
@@ -422,12 +462,16 @@
     if (baseEl) baseEl.replaceWith(nb); else burgerEl.append(nb);
     if (topEl) topEl.replaceWith(nt); else burgerEl.append(nt);
     baseEl = nb; topEl = nt;
+    nb.setAttribute('role', 'listitem'); nb.setAttribute('aria-label', 'Spodek housky'); nt.setAttribute('role', 'listitem'); nt.setAttribute('aria-label', 'Houska ' + ING[id].nm.toLowerCase());
     $$('[data-bun]', pal).forEach(b => b.setAttribute('aria-checked', b.dataset.bun === id));
     layout();
     if (animate && !reduce) [nb, nt].forEach(el => el.animate([{ transform: 'scale(.86)' }, { transform: 'scale(1)' }], { duration: 420, easing: 'cubic-bezier(.34,1.56,.64,1)' }));
   }
 
-  function burgerName() {
+  const GOOGLE = 'https://search.google.com/local/writereview?placeid=ChIJFcjcNcaUC0cRk3D17IBNOx0';
+  const clean = s => String(s || '').replace(/[.#<>]/g, '').replace(/\s+/g, ' ').trim().slice(0, 26);
+  function burgerName() { return st.name || burgerAuto(); }
+  function burgerAuto() {
     const ids = st.layers.map(l => l.id), n = ids.length, meats = ids.filter(i => ING[i].meat).length;
     if (!n) return 'Jen houska';
     if (!meats) return 'Řezník pláče';
@@ -441,8 +485,21 @@
     if (ids.includes('sc') || ids.includes('se') || ids.includes('su')) return 'Cheeseburger';
     return 'Klasik';
   }
-  const burgerCode = () => `b.${st.burgeru}.${st.bun}.${st.layers.map(l => l.id).join('-')}`;
-  let lastName = '';
+  const burgerCode = () => `b.${st.burgeru}${st.per > 1 ? 'x' + st.per : ''}.${st.bun}.${st.layers.map(l => l.id).join('-')}${st.name ? '.' + st.name : ''}`;
+  function paintTot() {
+    const n = st.burgeru * st.per; $('#draftTot').textContent = `${n} ${pl(n, P.bur)} celkem`;
+    $$('#per button').forEach(b => b.setAttribute('aria-checked', +b.dataset.per === st.per));
+  }
+  $('#per').addEventListener('keydown', e => {
+    if (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft') return;
+    const bs = $$('#per button'), n = bs[Math.min(2, Math.max(0, st.per - 1 + (e.key === 'ArrowRight' ? 1 : -1)))]; e.preventDefault(); n.focus(); n.click();
+  });
+  $('#per').addEventListener('click', e => {
+    const b = e.target.closest('[data-per]'); if (!b) return;
+    st.per = +b.dataset.per; paintTot();
+    if (st.receipt && st.receipt.code[0] === 'b') showReceipt(burgerList(), false);
+  });
+  let lastName = '', fitS = 1, fitTotal = 0;
   function layout() {
     if (!baseEl) return;
     let y = baseEl._art.g;
@@ -451,44 +508,101 @@
     topEl.style.bottom = (y - topEl._art.b) + 'px'; topEl.style.zIndex = 40;
     const total = y + topEl._art.top - 4;
     burgerEl.style.height = total + 'px';
-    const s = Math.min(1.3, (view.clientHeight - 30) / total, (view.clientWidth - 10) / 318);
+    /* nad burgerem zůstává místo, kam se může odklopit houska */
+    const s = Math.min(1.3, (view.clientHeight - 30) / (total + 26), (view.clientWidth - 10) / 318);
+    fitS = s; fitTotal = total;
     burgerEl.style.setProperty('--bs', s.toFixed(4));
-    hEl.textContent = (total * 11 / 300).toLocaleString('cs-CZ', { maximumFractionDigits: 1, minimumFractionDigits: 1 }) + ' cm';
+    hEl.textContent = (total * 11 / 272).toLocaleString('cs-CZ', { maximumFractionDigits: 1, minimumFractionDigits: 1 }) + ' cm';
     const cnt = {}; st.layers.forEach(l => cnt[l.id] = (cnt[l.id] || 0) + 1);
-    $$('[data-add]', pal).forEach(b => { const c = cnt[b.dataset.add] || 0; b.classList.toggle('has', c > 0); if (c) $('em', b).textContent = c + '×'; });
-    $$('.ptab', ptabs).forEach(t => t.classList.toggle('has', st.layers.some(l => ING[l.id].cat === t.dataset.cat)));
+    $$('[data-add]', pal).forEach(b => { const c = cnt[b.dataset.add] || 0; b.classList.toggle('has', c > 0); b.parentNode.classList.toggle('has', c > 0); b.nextElementSibling.tabIndex = c ? 0 : -1; if (c) $('em', b).textContent = c + '×'; });
+    const n = st.layers.length, full = n >= MAX;
+    pal.classList.toggle('full', full); capEl.classList.toggle('full', full);
+    $$('i', capEl).forEach((d, k) => d.classList.toggle('on', k < n));
+    capT.textContent = full ? `Plno · ${MAX} z ${MAX} vrstev` : `${n} z ${MAX} vrstev`;
+    mineN.classList.toggle('full', full);
+    $$('.ptab', ptabs).forEach((t, i) => { const has = t.dataset.cat === 'bun' || st.layers.some(l => ING[l.id].cat === t.dataset.cat); t.classList.toggle('has', has); $('b', t).textContent = has ? '✓' : i + 1; });
     mineN.textContent = `${st.layers.length}/${MAX}`;
     mine.textContent = '';
-    if (!st.layers.length) mine.innerHTML = '<li class="mine__empty">Zatím jen houska. Začněte masem.</li>';
-    st.layers.forEach(l => {
-      const d = ING[l.id], li = document.createElement('li'); li.className = 'mine__it';
-      li.innerHTML = `<i style="--c:${d.c}"></i>${d.ch || d.nm}<button type="button" aria-label="Vyndat: ${d.nm}">×</button>`;
-      $('button', li).addEventListener('click', () => removeLayer(l)); mine.append(li);
-    });
+    const row = (cls, c, text, l) => {
+      const li = document.createElement('li'); li.className = cls;
+      li.innerHTML = `<i style="--c:${c}"></i><span>${text}</span>` + (l ? `<button type="button" aria-label="Vyndat: ${ING[l.id].nm}">×</button>` : '<span></span>');
+      if (l) {
+        l.row = li;
+        $('button', li).addEventListener('click', () => removeLayer(l));
+        li.addEventListener('mouseenter', () => l.el.classList.add('hl'));
+        li.addEventListener('mouseleave', () => l.el.classList.remove('hl'));
+      }
+      mine.append(li);
+    };
+    row('bun', ING[st.bun].c, 'Houska · ' + ING[st.bun].nm.toLowerCase());
+    if (!st.layers.length) mine.insertAdjacentHTML('beforeend', '<li class="dl__empty">Zatím jen houska. Přidejte maso.</li>');
+    [...st.layers].reverse().forEach(l => row('', ING[l.id].c, ING[l.id].ch || ING[l.id].nm, l));
+    row('bun', ING[st.bun].c, 'Spodek housky');
+    $('#draftSub').textContent = `${st.layers.length} ${pl(st.layers.length, P.vr)} · ${hEl.textContent}`;
     const nm = burgerName();
+    $('#draftName').textContent = nm;
     if (nm !== lastName) { lastName = nm; nameEl.textContent = nm; if (!reduce) nameEl.animate([{ transform: 'rotate(-3deg) scale(.7)', opacity: 0 }, { transform: 'rotate(-3deg) scale(1)', opacity: 1 }], { duration: 420, easing: 'cubic-bezier(.34,1.56,.64,1)' }); }
     burgerEl.classList.remove('done');
     if (st.receipt && st.receipt.code[0] === 'b' && st.receipt.code !== burgerCode()) clearReceipt();
   }
   const hint = t => { hintEl.textContent = t; };
 
-  function crumbs() {
-    if (reduce) return;
-    const r = topEl.getBoundingClientRect(), v = view.getBoundingClientRect();
-    for (let i = 0; i < 8; i++) {
-      const c = document.createElement('i'); c.className = 'crumb';
-      c.style.left = (r.left - v.left + r.width * (.2 + Math.random() * .6)) + 'px'; c.style.top = (r.bottom - v.top - 8) + 'px';
-      view.append(c);
-      const dx = (Math.random() - .5) * 190, up = 30 + Math.random() * 70;
-      c.animate([{ transform: 'translate(0,0) scale(1)', opacity: 1 }, { transform: `translate(${dx * .6}px,${-up}px) scale(1)`, opacity: 1, offset: .4 }, { transform: `translate(${dx}px,${40 + Math.random() * 60}px) scale(.4)`, opacity: 0 }], { duration: 700 + Math.random() * 300, easing: 'cubic-bezier(.2,.6,.4,1)' }).onfinish = () => c.remove();
-    }
+  const stageEl = $('#stage'), bump = () => { burgerEl.classList.remove('squash'); void burgerEl.offsetWidth; burgerEl.classList.add('squash'); };
+  /* Houska se odklopí jako víko. Pant je přesně na jejím spodním okraji na straně
+     od dlaždice, takže se při otáčení nikam nezaboří, a úhel se řídí místem nad burgerem. */
+  let flights = 0;
+  const lid = open => { flights = Math.max(0, flights + (open ? 1 : -1)); topEl.classList.toggle('lid', flights > 0); stageEl.classList.toggle('open', flights > 0); };
+  function openLid(fromRight) {
+    /* největší úhel do 18°, při kterém nejvyšší bod otočené housky zůstane pod horním okrajem scény */
+    const a = topEl._art, head = view.clientHeight - 16 - fitTotal * fitS - 6, R = 136, hd = a.top;
+    const rise = deg => { const t = deg * Math.PI / 180; let m = 0; for (let i = 0; i <= 24; i++) { const f = Math.PI * i / 24, cx = Math.cos(f), sy = Math.sin(f), x = R * Math.sign(cx) * Math.pow(Math.abs(cx), 2 / 3), y = hd * Math.pow(sy, 2 / 3); m = Math.max(m, (R - x) * Math.sin(t) + y * Math.cos(t)); } return (m - hd) * fitS; };
+    let ang = 18; while (ang > 5 && rise(ang) > head) ang--;
+    topEl.style.transformOrigin = `${fromRight ? 10 : 90}% ${(a.top / a.H * 100).toFixed(1)}%`;
+    topEl.style.setProperty('--lid', (fromRight ? -ang : ang) + 'deg');
+    lid(true);
   }
-  function addLayer(id, quiet, delay = 0) {
-    if (st.layers.length >= MAX) { const b = $(`[data-add="${id}"]`, pal); if (b) { b.classList.remove('shake'); void b.offsetWidth; b.classList.add('shake'); } hint('Víc už se do pusy nevejde. Něco vyndejte.'); return false; }
+  /* Letí přímo nová vrstva, ne její kopie: je pod houskou a nad vším, co už v burgeru
+     leží, takže pod odklopené víko opravdu vklouzne. Nejdřív nabere výšku svého místa,
+     pak dojede ze strany. */
+  function carry(btn, obj) {
+    const el = obj.el, key = el._art.key, tc = $('canvas', btn);
+    const a = tc.getBoundingClientRect(), b0 = burgerEl.getBoundingClientRect();
+    el.classList.add('coming'); el.style.transition = 'none'; el.style.opacity = '0';
+    openLid(a.left + a.width / 2 > b0.left + b0.width / 2);
+    const end = ok => {
+      el.classList.remove('coming'); el.style.transform = el.style.transformOrigin = el.style.transition = el.style.opacity = el.style.willChange = '';
+      lid(false); if (ok) setTimeout(bump, 200);
+    };
+    A.bitmap(key).then(src => {
+      const bb = boxOf(key, src), u = A.W / src.width, cx = (bb[0] + bb[2] / 2) * u, cy = (bb[1] + bb[3] / 2) * u, bw = bb[2] * u;
+      const s0 = { x: a.left + a.width / 2, y: a.top + a.height / 2, w: bb[2] * fit(tc, bb) * a.width / tc.width };
+      el.style.transformOrigin = `${cx}px ${cy}px`; el.style.willChange = 'transform';
+      const T = 640, t0 = performance.now(), eio = q => q < .5 ? 4 * q * q * q : 1 - Math.pow(-2 * q + 2, 3) / 2, eo = q => 1 - Math.pow(1 - q, 3);
+      (function step(now) {
+        if (!el.isConnected || el.classList.contains('out')) return end(false);
+        const q = Math.min(1, Math.max(0, (now - t0) / T)), ex = eio(q), ey = eo(Math.min(1, q / .7));
+        /* cíl se čte každý snímek: burger se mezitím rozestupuje a mění měřítko */
+        const r = burgerEl.getBoundingClientRect(), sc = r.width / burgerEl.offsetWidth;
+        const tx = r.left + (el.offsetLeft + cx) * sc, ty = r.top + (el.offsetTop + cy) * sc;
+        el.style.transform = `translate(${((s0.x - tx) * (1 - ex) / sc).toFixed(2)}px,${((s0.y - ty) * (1 - ey) / sc).toFixed(2)}px) scale(${(1 + (s0.w / (bw * sc) - 1) * (1 - ex)).toFixed(4)})`;
+        el.style.opacity = '';
+        if (q < 1) return requestAnimationFrame(step);
+        end(true);
+      })(t0);
+    }).catch(() => end(false));
+  }
+  function tellFull(id) {
+    const b = $(`[data-add="${id}"]`, pal); if (b) { b.classList.remove('shake'); void b.offsetWidth; b.classList.add('shake'); }
+    hint('Víc už by se vám do pusy nevešlo. Něco nejdřív vyndejte.');
+    if (!reduce) { palFull.animate([{ transform: 'rotate(-1deg) scale(1)' }, { transform: 'rotate(1.5deg) scale(1.04)' }, { transform: 'rotate(-1deg) scale(1)' }], { duration: 420, easing: 'cubic-bezier(.34,1.56,.64,1)' }); capEl.animate([{ transform: 'scale(1)' }, { transform: 'scale(1.08)' }, { transform: 'scale(1)' }], { duration: 380 }); }
+    if (narrow()) toast('Víc už by se vám do pusy nevešlo. Něco nejdřív vyndejte.');
+  }
+  function addLayer(id, quiet, from) {
+    if (st.layers.length >= MAX) { tellFull(id); return false; }
     const d = ING[id], el = mk('', d.k);
     el.setAttribute('role', 'listitem'); el.setAttribute('aria-label', d.nm); el.tabIndex = 0;
-    el.addEventListener('pointerenter', () => hint(`Kliknutím vyndáte: ${d.nm}`));
-    el.addEventListener('pointerleave', () => hint('Klikněte na vrstvu a z burgeru ji vyndáte.'));
+    el.addEventListener('pointerenter', () => { hint(`Kliknutím vyndáte: ${d.nm}`); if (obj.row) obj.row.classList.add('hl'); });
+    el.addEventListener('pointerleave', () => { hint('Klikněte na vrstvu a z burgeru ji vyndáte.'); if (obj.row) obj.row.classList.remove('hl'); });
     const obj = { id, el };
     burgerEl.insertBefore(el, topEl);
     st.layers.push(obj);
@@ -496,11 +610,10 @@
     el.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === 'Delete' || e.key === 'Backspace' || e.key === ' ') { e.preventDefault(); removeLayer(obj); } });
     layout();
     if (!reduce) {
-      const s = parseFloat(burgerEl.style.getPropertyValue('--bs')) || 1;
-      el.animate([{ transform: `translateY(${-(view.clientHeight / s + 60)}px) rotate(${(Math.random() - .5) * 26}deg)`, opacity: 0 }, { opacity: 1, offset: .15 }, { transform: 'translateY(0) rotate(0)', opacity: 1 }], { duration: 560, delay, fill: 'backwards', easing: 'cubic-bezier(.3,1.3,.55,1)' });
-      setTimeout(() => { burgerEl.classList.remove('squash'); void burgerEl.offsetWidth; burgerEl.classList.add('squash'); crumbs(); }, 300 + delay);
+      if (from) carry(from, obj);
+      else el.animate([{ transform: 'translateY(-26px)', opacity: 0 }, { transform: 'none', opacity: 1 }], { duration: 420, easing: 'cubic-bezier(.2,.8,.2,1)' });
     }
-    if (!quiet) hint(st.layers.length >= 9 ? 'Tohle už je pořádná věž.' : 'Klikněte na vrstvu a z burgeru ji vyndáte.');
+    if (!quiet) hint(st.layers.length >= MAX ? 'A dost. Víc už byste do pusy nedostali.' : st.layers.length >= 9 ? 'Tohle už je pořádná věž.' : 'Klikněte na vrstvu a z burgeru ji vyndáte.');
     return true;
   }
   function removeLayer(obj, quiet) {
@@ -512,22 +625,13 @@
     obj.el.animate([{ transform: 'translateX(0) rotate(0)', opacity: 1 }, { transform: `translateX(${i % 2 ? -160 : 160}px) rotate(${i % 2 ? -18 : 18}deg)`, opacity: 0 }], { duration: 320, easing: 'cubic-bezier(.5,0,.8,.4)' }).onfinish = () => obj.el.remove();
     if (!quiet) hint('Vyndáno.');
   }
-  /* náhled z palety doletí k burgeru */
-  function fly(btn) {
-    const src = $('canvas', btn); if (!src || reduce) return;
-    const a = src.getBoundingClientRect(), v = view.getBoundingClientRect(), c = document.createElement('canvas');
-    c.width = src.width; c.height = src.height; c.getContext('2d').drawImage(src, 0, 0); c.className = 'fly';
-    c.style.cssText = `left:${a.left}px;top:${a.top}px;width:${a.width}px;height:${a.height}px`;
-    document.body.append(c);
-    const dx = v.left + v.width / 2 - (a.left + a.width / 2), dy = v.top + 10 - (a.top + a.height / 2);
-    c.animate([{ transform: 'translate(0,0) scale(1) rotate(0)', opacity: 1 }, { transform: `translate(${dx * .55}px,${dy * .55 - 50}px) scale(1.3) rotate(-8deg)`, opacity: 1, offset: .55 }, { transform: `translate(${dx}px,${dy}px) scale(1.7) rotate(4deg)`, opacity: 0 }], { duration: 430, easing: 'cubic-bezier(.3,.1,.3,1)' }).onfinish = () => c.remove();
-  }
   function buildSeq(ids, step = 130) { ids.forEach((id, i) => setTimeout(() => addLayer(id, true), reduce ? 0 : i * step)); }
   function clearAll() { [...st.layers].reverse().forEach(l => removeLayer(l, true)); }
 
   pal.addEventListener('click', e => {
-    const a = e.target.closest('[data-add]'), b = e.target.closest('[data-bun]');
-    if (a && addLayer(a.dataset.add, false, reduce ? 0 : 170)) fly(a);
+    const r = e.target.closest('[data-rm]'), a = e.target.closest('[data-add]'), b = e.target.closest('[data-bun]');
+    if (r) { const l = [...st.layers].reverse().find(x => x.id === r.dataset.rm); if (l) removeLayer(l); return; }
+    if (a) addLayer(a.dataset.add, false, a);
     if (b && b.dataset.bun !== st.bun) setBun(b.dataset.bun, true);
   });
   $('#bClear').addEventListener('click', () => { clearAll(); hint('Čistý stůl. Začněte masem.'); });
@@ -545,8 +649,8 @@
     setTimeout(() => buildSeq(ids), reduce ? 0 : 340);
     hint('Šéfkuchař náhoda.');
   });
-  $('#bDone').addEventListener('click', () => {
-    if (!st.layers.length) { hint('Přidejte aspoň jednu vrstvu.'); const b = $('#bDone'); b.animate([{ transform: 'translateX(-6px)' }, { transform: 'translateX(6px)' }, { transform: 'translateX(0)' }], { duration: 260 }); return; }
+  function done(btn) {
+    if (!st.layers.length) { hint('Přidejte aspoň jednu vrstvu.'); btn.animate([{ transform: 'translateX(-6px)' }, { transform: 'translateX(6px)' }, { transform: 'translateX(0)' }], { duration: 260 }); return; }
     if (!pick.isConnected) burgerEl.append(pick);
     burgerEl.classList.remove('done', 'squash'); void burgerEl.offsetWidth; burgerEl.classList.add('done');
     hint('Hotovo. Seznam vyjíždí.');
@@ -554,48 +658,202 @@
       showReceipt(burgerList(), true);
       if (narrow()) $('#till').scrollIntoView({ behavior: 'smooth', block: 'start' });
     }, reduce ? 0 : 950);
-  });
+  }
+  ['#bDone', '#bDoneM'].forEach(q => $(q).addEventListener('click', e => done(e.currentTarget)));
+  palPrev.addEventListener('click', () => { const i = CATS.findIndex(x => x[0] === cat); if (i > 0) showCat(CATS[i - 1][0]); });
+  palNext.addEventListener('click', () => { const i = CATS.findIndex(x => x[0] === cat); if (i < CATS.length - 1) showCat(CATS[i + 1][0]); else done(palNext); });
+  rBack.addEventListener('click', () => { clearReceipt(); burgerEl.classList.remove('done'); hint('Upravte si burger a nechte si seznam připravit znovu.'); });
   new ResizeObserver(layout).observe(view);
 
   /* ---------- přepínač ---------- */
   const seg = $('#seg'), tabs = $$('[role=tab]', seg), panels = [$('#panel-jidla'), $('#panel-burger')];
   function setTab(i, fromHash) {
-    st.tab = i; seg.dataset.i = i;
+    const first = st.tab < 0;
+    st.tab = i; tool.dataset.tab = i; grid.hidden = false;
     tabs.forEach((t, k) => t.setAttribute('aria-selected', k === i));
     panels.forEach((p, k) => p.hidden = k !== i);
+    $('#tillEmptyT').innerHTML = i === 0 ? 'Vyberte jídlo vlevo. Co máme u&nbsp;nás a&nbsp;co koupíte jinde, rozdělíme za vás.' : 'Dokončete burger a&nbsp;seznam vyjede tady.';
     if (i === 1 && !st.burgerReady) {
       st.burgerReady = true;
       setBun(st.bun);
       showCat(cat); setTimeout(prewarm, 700);
-      if (!fromHash) setTimeout(() => buildSeq(['ok', 'ph', 'sc', 'us', 'zs', 'zr']), 250);
+      if (!fromHash) { setTimeout(() => buildSeq(['ok', 'ph', 'sc', 'us', 'zs', 'zr']), 250); hint('Začali jsme klasikou. Upravte si ji podle sebe.'); }
     }
-    if (i === 1) requestAnimationFrame(layout);
+    if (i === 1) requestAnimationFrame(() => { layout(); moveInk(); });
     /* účtenka patří k otevřené záložce */
     if (!fromHash) {
       if (i === 0 && st.meal) showReceipt(mealList(st.meal, st.osob), false);
       else if (st.receipt && (i === 1) !== (st.receipt.code[0] === 'b')) clearReceipt();
     }
+    syncTill();
+    if (first && !fromHash) requestAnimationFrame(() => tool.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'start' }));
   }
-  tabs.forEach((t, i) => t.addEventListener('click', () => setTab(i)));
-  seg.addEventListener('keydown', e => { if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') { const n = e.key === 'ArrowRight' ? 1 : 0; setTab(n); tabs[n].focus(); } });
+  tabs.forEach((t, i) => t.addEventListener('click', () => { if (st.tab !== i) setTab(i); }));
+  seg.addEventListener('keydown', e => { if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') { const n = e.key === 'ArrowRight' ? 1 : 0; tabs[n].focus(); e.preventDefault(); } });
+
+  /* ---------- burger na úvodní volbě: rozložený, při najetí se složí ---------- */
+  (function doorBurger() {
+    const xb = $('#xb'); if (!xb) return;
+    const arts = ['base:bs', 'lettuce', 'tomato', 'patty', 'cheese:sc', 'bacon', 'top:bs'].map(A.art), G = 19, M = (arts.length - 1) / 2;
+    let y = arts[0].g; const bot = arts.map(a => { const b = y - a.b; y += a.t; return b; });
+    const lo = Math.min(...bot), H = y + arts[arts.length - 1].top - lo + 2 * M * G;
+    xb.style.aspectRatio = `${A.W} / ${H}`; xb.style.setProperty('--m', M); xb.style.setProperty('--gx', (G / H * 100).toFixed(3));
+    xb.innerHTML = arts.map((a, i) => `<img src="${a.src}" alt="" loading="lazy" style="bottom:${((bot[i] - lo + M * G) / H * 100).toFixed(2)}%;--i:${i};z-index:${i + 1}">`).join('');
+    if (reduce) { xb.classList.add('built'); return; }
+    let timer = 0;
+    new IntersectionObserver(([e]) => {
+      clearInterval(timer); xb.classList.remove('built');
+      /* jen pár cyklů, pak zůstane složený: nic na stránce se nehýbe donekonečna */
+      let left = 6;
+      if (e.isIntersecting && st.tab < 0) timer = setInterval(() => { if (st.tab < 0 && left-- > 0) xb.classList.toggle('built'); else { clearInterval(timer); xb.classList.add('built'); } }, 2600);
+    }, { threshold: .4 }).observe(xb);
+  })();
+
+  /* ==========================================================================
+     Sdílení: kartička burgeru a pozvánka na jídlo
+     ========================================================================== */
+  const ACC = { svickova: 'Svíčkovou na smetaně', gulas: 'Hovězí guláš', rizek: 'Smažený řízek', steak: 'Steak z roštěné', gril: 'Grilovačku', tatarak: 'Tatarský biftek', kure: 'Pečená kuřecí stehna', licka: 'Hovězí líčka na víně' };
+  const dlg = $('#share'), cv = $('#shareCv'), shIn = $('#shareIn');
+  let shKind = 'b', shT = 0;
+  const loadImg = src => new Promise((res, rej) => { const i = new Image(); i.onload = () => res(i); i.onerror = rej; i.src = src; });
+  const cardFonts = () => document.fonts ? Promise.all(['700 120px Caveat', '800 90px "Bricolage Grotesque"', '600 30px Inter'].map(f => document.fonts.load(f))).catch(() => { }) : Promise.resolve();
+  const sp = (x, v) => { try { x.letterSpacing = v; } catch (e) { /* starší prohlížeč */ } };
+  const host = () => location.host + (location.pathname.replace(/index\.html$/, '').replace(/\/$/, ''));
+  /* co na burger říká řezník */
+  function verdict() {
+    const ids = st.layers.map(l => l.id), n = ids.length, meats = ids.filter(i => ING[i].meat).length;
+    if (n >= 11) return 'Do pusy to nedáte. Ale zkuste to.';
+    if (meats >= 3) return 'Trojitá nálož masa. Řezník smeká.';
+    if (meats === 2) return 'Dvojitá porce masa. Řezník kývá.';
+    if (!meats) return 'Bez masa? Řezník dělá, že to nevidí.';
+    if (ids.some(i => ING[i].hot)) return 'Pálí jako čert. Mléko mějte po ruce.';
+    if (ids.some(i => ING[i].egg)) return 'Snídaně šampionů.';
+    if (!ids.some(i => ING[i].cat === 'zel')) return 'Zelenina má dnes volno.';
+    return 'Poctivá klasika. Tak se to má dělat.';
+  }
+  const band = (x, W, Hh, a, b) => {
+    x.fillStyle = '#e3101a'; x.fillRect(0, Hh - 124, W, 124);
+    x.textAlign = 'center'; x.fillStyle = '#fff'; x.font = '800 38px "Bricolage Grotesque", sans-serif'; x.fillText(a, W / 2, Hh - 70, W - 80);
+    x.globalAlpha = .86; x.font = '500 25px Inter, sans-serif'; x.fillText(b, W / 2, Hh - 30, W - 80); x.globalAlpha = 1;
+  };
+  async function burgerCard() {
+    const W = 1080, Hh = 1350, x = cv.getContext('2d'); await cardFonts();
+    const keys = ['base:' + st.bun, ...st.layers.map(l => ING[l.id].k), 'top:' + st.bun], arts = keys.map(A.art);
+    const [bms, logo] = await Promise.all([Promise.all(keys.map(A.bitmap)), loadImg('img/logo-white.png').catch(() => null)]);
+    x.clearRect(0, 0, W, Hh); x.fillStyle = '#0e0c0b'; x.fillRect(0, 0, W, Hh);
+    let g = x.createRadialGradient(W / 2, 230, 0, W / 2, 230, 780); g.addColorStop(0, 'rgba(227,16,26,.36)'); g.addColorStop(1, 'rgba(227,16,26,0)'); x.fillStyle = g; x.fillRect(0, 0, W, Hh);
+    g = x.createRadialGradient(W / 2, 860, 0, W / 2, 860, 520); g.addColorStop(0, 'rgba(243,238,230,.11)'); g.addColorStop(1, 'rgba(243,238,230,0)'); x.fillStyle = g; x.fillRect(0, 0, W, Hh);
+    if (logo) x.drawImage(logo, (W - 320) / 2, 62, 320, 320 * logo.naturalHeight / logo.naturalWidth);
+    x.textAlign = 'center'; x.fillStyle = 'rgba(243,238,230,.62)'; x.font = '600 25px Inter, sans-serif'; sp(x, '7px'); x.fillText('MŮJ BURGER Z VÝKLENKU', W / 2, 200); sp(x, '0px');
+    const name = burgerName(); let fs = 172; do { fs -= 6; x.font = `700 ${fs}px Caveat, cursive`; } while (x.measureText(name).width > 900 && fs > 64);
+    x.save(); x.translate(W / 2, 326); x.rotate(-.045); x.fillStyle = '#f6d63a'; x.fillText(name, 0, 0); x.restore();
+    /* burger: stejné skládání jako ve scéně */
+    let y = arts[0].g; const bot = arts.map(a => { const b = y - a.b; y += a.t; return b; });
+    const lo = Math.min(...bot), total = y + arts[arts.length - 1].top - lo, k = Math.min(820 / A.W, 640 / total), baseY = 1052;
+    x.save(); x.translate(W / 2, baseY - 8 * k); x.scale(1, .15); g = x.createRadialGradient(0, 0, 0, 0, 0, 176 * k); g.addColorStop(0, 'rgba(0,0,0,.7)'); g.addColorStop(1, 'rgba(0,0,0,0)'); x.fillStyle = g; x.fillRect(-200 * k, -200 * k, 400 * k, 400 * k); x.restore();
+    arts.forEach((a, i) => x.drawImage(bms[i], W / 2 - A.CX * k, baseY - (bot[i] - lo + a.H) * k, A.W * k, a.H * k));
+    const n = st.layers.length;
+    x.fillStyle = 'rgba(243,238,230,.74)'; x.font = '600 30px Inter, sans-serif'; x.fillText(`${n} ${pl(n, P.vr)}  ·  ${hEl.textContent} na výšku`, W / 2, 1118);
+    x.fillStyle = '#f3eee6'; fs = 66; const v = verdict(); do { fs -= 3; x.font = `700 ${fs}px Caveat, cursive`; } while (x.measureText(v).width > 960 && fs > 36); x.fillText(v, W / 2, 1186);
+    band(x, W, Hh, 'Trumfneš ho? Poskládej si vlastní', host());
+  }
+  async function mealCard() {
+    const W = 1080, Hh = 1350, x = cv.getContext('2d'), m = MEALS.find(q => q.id === st.meal), when = clean(shIn.value); await cardFonts();
+    const [photo, logo] = await Promise.all([loadImg(`img/w/jidla/${m.id}.webp`), loadImg('img/logo-white.png').catch(() => null)]);
+    x.clearRect(0, 0, W, Hh); x.fillStyle = '#0e0c0b'; x.fillRect(0, 0, W, Hh);
+    x.drawImage(photo, 0, 0, W, W * photo.naturalHeight / photo.naturalWidth);
+    let g = x.createLinearGradient(0, 0, 0, 250); g.addColorStop(0, 'rgba(14,12,11,.8)'); g.addColorStop(1, 'rgba(14,12,11,0)'); x.fillStyle = g; x.fillRect(0, 0, W, 250);
+    g = x.createLinearGradient(0, 560, 0, 812); g.addColorStop(0, 'rgba(14,12,11,0)'); g.addColorStop(1, '#0e0c0b'); x.fillStyle = g; x.fillRect(0, 560, W, 254);
+    if (logo) x.drawImage(logo, (W - 320) / 2, 58, 320, 320 * logo.naturalHeight / logo.naturalWidth);
+    x.textAlign = 'center';
+    x.save(); x.translate(W / 2, 880); x.rotate(-.04); x.fillStyle = '#f6d63a'; x.font = '700 112px Caveat, cursive'; x.fillText('Zvu vás na', 0, 0); x.restore();
+    /* název jídla nejvýš na dva řádky */
+    const words = ACC[m.id].split(' '); let fs = 100, lines;
+    do { fs -= 4; x.font = `800 ${fs}px "Bricolage Grotesque", sans-serif`; lines = ['']; words.forEach(w => { const t = (lines[lines.length - 1] + ' ' + w).trim(); if (x.measureText(t).width > 940 && lines[lines.length - 1]) lines.push(w); else lines[lines.length - 1] = t; }); } while (lines.length > 2 && fs > 50);
+    x.fillStyle = '#f3eee6'; sp(x, '-2px'); let yy = lines.length > 1 ? 990 : 1040; lines.forEach(l => { x.fillText(l, W / 2, yy); yy += fs * 1.02; }); sp(x, '0px');
+    x.fillStyle = 'rgba(243,238,230,.76)'; x.font = '500 34px Inter, sans-serif'; x.fillText((when ? when + '  ·  ' : '') + `pro ${st.osob} ${pl(st.osob, P.os)}`, W / 2, lines.length > 1 ? 1172 : 1150, 960);
+    band(x, W, Hh, 'Maso z Řeznictví Ve Výklenku', host());
+  }
+  const paintCard = () => (shKind === 'b' ? burgerCard() : mealCard()).catch(() => { });
+  function shareData() {
+    const base = location.origin + location.pathname;
+    if (shKind === 'b') { const nm = burgerName(); return { title: `Burger ${nm} · Řeznictví Ve Výklenku`, text: `Tohle je můj burger „${nm}“. Trumfneš ho?`, url: base + '#burger=' + st.bun + '.' + st.layers.map(l => l.id).join('-') + (st.name ? '.' + encodeURIComponent(st.name) : ''), file: 'muj-burger.png' }; }
+    const m = MEALS.find(q => q.id === st.meal), a = ACC[m.id], when = clean(shIn.value);
+    return { title: `Pozvánka: ${m.nm}`, text: `Zvu vás na ${a.charAt(0).toLowerCase() + a.slice(1)}${when ? ' ' + when : ''}. Nákupní seznam:`, url: base + '#seznam=m.' + m.id + '.' + st.osob, file: 'pozvanka.png' };
+  }
+  function paintLinks() {
+    const d = shareData();
+    $('#shWa').href = 'https://wa.me/?text=' + encodeURIComponent(d.text + ' ' + d.url);
+    $('#shMail').href = 'mailto:?subject=' + encodeURIComponent(d.title) + '&body=' + encodeURIComponent(d.text + '\n' + d.url);
+  }
+  function openShare(kind, focus) {
+    if (kind === 'b' && !st.layers.length) return hint('Nejdřív přidejte aspoň jednu vrstvu.');
+    if (kind === 'm' && !st.meal) return;
+    shKind = kind; const b = kind === 'b';
+    $('#shareK').textContent = b ? 'Pochlubte se' : 'Pozvěte na jídlo';
+    $('#shareT').textContent = b ? 'Pošlete svůj burger dál' : 'Pošlete pozvánku';
+    $('#shareD').textContent = b ? 'Kamarád si ho otevře v plánovači, může ho předělat a zkusit vás trumfnout.' : 'Obrázek s jídlem a odkaz na nákupní seznam. Kdo ho otevře, ví, co se bude vařit a co koupit.';
+    $('#shareL').textContent = b ? 'Jak se jmenuje?' : 'Kdy? (nepovinné)';
+    shIn.value = b ? st.name : ''; shIn.placeholder = b ? burgerAuto() : 'např. v sobotu v 18:00';
+    $('#shGo span').textContent = navigator.share ? 'Sdílet' : 'Kopírovat text a odkaz';
+    paintCard(); paintLinks();
+    if (!dlg.open) dlg.showModal();
+    if (focus) shIn.focus();
+  }
+  shIn.addEventListener('input', () => {
+    if (shKind === 'b') { st.name = clean(shIn.value); layout(); }
+    clearTimeout(shT); shT = setTimeout(() => { paintCard(); paintLinks(); }, 220);
+  });
+  shIn.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); shIn.blur(); } });
+  dlg.addEventListener('click', e => { if (e.target === dlg) dlg.close(); });
+  const cardBlob = () => new Promise(res => cv.toBlob(res, 'image/png'));
+  $('#shGo').addEventListener('click', async () => {
+    const d = shareData(), blob = await cardBlob(), data = { title: d.title, text: d.text, url: d.url };
+    if (blob && navigator.canShare) { const f = new File([blob], d.file, { type: 'image/png' }); if (navigator.canShare({ files: [f] })) data.files = [f]; }
+    if (navigator.share) { try { await navigator.share(data); } catch (e) { /* zrušeno */ } return; }
+    toast(await copyText(d.text + ' ' + d.url) ? 'Text i odkaz jsou zkopírované' : 'Kopírování se nepovedlo');
+  });
+  $('#shImg').addEventListener('click', async () => {
+    const blob = await cardBlob(); if (!blob) return toast('Obrázek se nepovedlo vytvořit');
+    const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = shareData().file; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+    toast('Obrázek je stažený');
+  });
+  $('#shCopy').addEventListener('click', async () => toast(await copyText(shareData().url) ? 'Odkaz je zkopírovaný' : 'Kopírování se nepovedlo'));
+  $('#bShare').addEventListener('click', () => openShare('b'));
+  $('#bName').addEventListener('click', () => openShare('b', true));
+  $('#mShare').addEventListener('click', () => openShare('m'));
 
   /* ---------- seznam z odkazu (#seznam=…) ---------- */
+  /* odkaz míří doprostřed stránky: odskočit hned a po načtení fotek ještě jednou dorovnat */
+  const arrive = (el, block) => { tool.classList.add('in'); const go = () => el.scrollIntoView({ block, behavior: 'instant' }); go(); requestAnimationFrame(go); if (document.readyState !== 'complete') addEventListener('load', () => setTimeout(go, 200)); };
   (function restore() {
-    const m = decodeURIComponent(location.hash).match(/^#seznam=([mb])\.(.+)$/); if (!m) return;
+    let hash = ''; try { hash = decodeURIComponent(location.hash); } catch (e) { return; }
+    /* burger od kamaráda: otevře se rovnou ve skladbě */
+    const hb = hash.match(/^#burger=([a-z]{2})\.([a-z-]*)(?:\.(.*))?$/);
+    if (hb && ING[hb[1]] && ING[hb[1]].cat === 'bun') {
+      st.bun = hb[1]; st.name = clean(hb[3]); setTab(1, true);
+      hb[2].split('-').filter(id => ING[id] && ING[id].cat !== 'bun').slice(0, MAX).forEach(id => addLayer(id, true));
+      hint('Tenhle burger vám někdo poslal. Trumfnete ho?');
+      arrive(tool, 'start'); setTimeout(() => toast('Tenhle burger vám někdo poslal. Trumfnete ho?'), 900);
+      return;
+    }
+    const m = hash.match(/^#seznam=([mb])\.(.+)$/); if (!m) return;
     const parts = m[2].split('.');
     try {
       if (m[1] === 'm') {
         const [id, n] = parts; if (!MEALS.some(x => x.id === id)) return;
         st.osob = Math.min(20, Math.max(1, +n || 4)); $('[data-stepper="osob"]')._paint();
-        pickMeal(id, false);
+        setTab(0, true); pickMeal(id, false);
       } else {
-        const [n, bun, ls] = parts; if (!ING[bun] || ING[bun].cat !== 'bun') return;
-        st.burgeru = Math.min(20, Math.max(1, +n || 4)); $('[data-stepper="burgeru"]')._paint();
+        const [n, bun, ls, nm] = parts; if (!ING[bun] || ING[bun].cat !== 'bun') return;
+        st.name = clean(nm);
+        const [li, pe] = String(n).split('x');
+        st.burgeru = Math.min(20, Math.max(1, +li || 4)); st.per = Math.min(3, Math.max(1, +pe || 1)); $('[data-stepper="burgeru"]')._paint(); paintTot();
         st.bun = bun; setTab(1, true);
         (ls || '').split('-').filter(id => ING[id] && ING[id].cat !== 'bun').slice(0, MAX).forEach(id => addLayer(id, true));
         showReceipt(burgerList(), false);
       }
-      addEventListener('load', () => setTimeout(() => $('#till').scrollIntoView({ block: 'center' }), 300));
+      arrive(tool, 'start');
     } catch (e) { /* poškozený odkaz: nic se nestane */ }
   })();
 })();

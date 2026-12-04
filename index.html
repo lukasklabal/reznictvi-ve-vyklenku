@@ -6,6 +6,7 @@
 <title>Řeznictví Ve Výklenku · maso a uzeniny na Milady Horákové, Praha 7</title>
 <meta name="description" content="Řeznictví Ve Výklenku na Milady Horákové v Praze 7. Maso z českých chovů, uzeniny z pěti zemí, objednávky předem a nákupní seznam na míru vašemu jídlu.">
 <meta name="theme-color" content="#0e0c0b">
+<script>try{var t=localStorage.getItem("vv:theme");if(t==="light")document.documentElement.dataset.theme=t}catch(e){}</script>
 <meta property="og:type" content="website">
 <meta property="og:title" content="Řeznictví Ve Výklenku · Praha 7">
 <meta property="og:description" content="Maso z českých chovů a uzeniny z pěti zemí. Milady Horákové 689/6, Praha 7.">
@@ -17,7 +18,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,300..800&family=Inter:wght@400..700&family=Caveat:wght@600;700&display=swap" rel="stylesheet">
 <link rel="preload" as="image" href="img/w/pult-hero.webp" imagesrcset="img/w/pult-hero-1280.webp 1280w, img/w/pult-hero.webp 1920w" imagesizes="100vw">
-<link rel="stylesheet" href="css/site.css?v=12">
+<link rel="stylesheet" href="css/site.css?v=33">
 </head>
 <body>
 <a class="skip" href="#obsah">Přeskočit na obsah</a>
@@ -26,11 +27,21 @@
 
 <header class="nav" id="nav">
   <div class="wrap">
-    <a class="nav__logo" href="#top" aria-label="Řeznictví Ve Výklenku, na začátek"><img src="img/logo-white.png" alt="Řeznictví Ve Výklenku" width="260" height="60"></a>
+    <a class="nav__logo" href="#top" aria-label="Řeznictví Ve Výklenku, na začátek"><img class="lg-d" src="img/logo-white.png" alt="Řeznictví Ve Výklenku" width="260" height="60"><img class="lg-l" src="img/logo.png" alt="" width="260" height="60"></a>
     <nav class="nav__links" aria-label="Hlavní">
       <a href="#maso">Maso</a><a href="#uzeniny">Uzeniny</a><a href="#skladba">Skladba jídla</a><a href="#objednavky">Objednávky</a><a href="#prodejna">Prodejna</a><a href="#kontakt">Kontakt</a>
     </nav>
-    <a class="status" href="#kontakt" data-status><i></i><span>Otevírací doba</span></a>
+    <button class="mode" type="button" data-mode aria-label="Přepnout na světlý režim"><svg class="mode__sun" viewBox="0 0 20 20" fill="none" aria-hidden="true"><circle cx="10" cy="10" r="3.6" stroke="currentColor" stroke-width="1.5"/><path d="M10 1.8v2.4M10 15.8v2.4M1.8 10h2.4M15.8 10h2.4M4.2 4.2l1.7 1.7M14.1 14.1l1.7 1.7M4.2 15.8l1.7-1.7M14.1 5.9l1.7-1.7" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg><svg class="mode__moon" viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M16.4 12.1A7 7 0 0 1 7.9 3.6a7 7 0 1 0 8.5 8.5Z" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/></svg></button>
+    <div class="hrs" id="hrs">
+      <button class="status" type="button" data-status aria-expanded="false" aria-controls="hrsPop"><i></i><span>Otevírací doba</span><svg viewBox="0 0 12 12" fill="none" aria-hidden="true"><path d="m2.5 4.5 3.5 3.5 3.5-3.5" stroke="currentColor" stroke-width="1.5"/></svg></button>
+      <div class="hrs__pop" id="hrsPop" role="region" aria-label="Otevírací doba">
+        <p class="hrs__now"><b id="hrsState">Otevřeno</b><span id="hrsNote"></span></p>
+        <div class="hrs__day" aria-hidden="true"><span id="hrsFrom"></span><span class="hrs__line"><i id="hrsDot"></i></span><span id="hrsTo"></span></div>
+        <ol class="hrs__list" id="hrsList"></ol>
+        <a class="hrs__rate" href="https://search.google.com/local/writereview?placeid=ChIJFcjcNcaUC0cRk3D17IBNOx0" target="_blank" rel="noopener"><span><span class="gstar" aria-hidden="true">★</span> <b>4,7</b> na Googlu · ohodnotit nás</span><svg viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M4 10h12m-5-5 5 5-5 5" stroke="currentColor" stroke-width="1.6"/></svg></a>
+        <a class="hrs__go" href="#kontakt"><span>Milady Horákové 689/6, Praha 7</span><svg viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M4 10h12m-5-5 5 5-5 5" stroke="currentColor" stroke-width="1.6"/></svg></a>
+      </div>
+    </div>
     <a class="btn" href="#objednavky" data-magnet>Objednat maso</a>
     <button class="nav__menu" type="button" aria-label="Menu" aria-expanded="false" aria-controls="sheet"><span></span><span></span></button>
   </div>
@@ -38,7 +49,9 @@
 <div class="sheet" id="sheet">
   <a class="big" href="#maso">Maso</a><a class="big" href="#uzeniny">Uzeniny</a><a class="big" href="#skladba">Skladba jídla</a><a class="big" href="#objednavky">Objednávky</a><a class="big" href="#prodejna">Prodejna</a><a class="big" href="#kontakt">Kontakt</a>
   <div class="sheet__foot">
+    <button class="mode" type="button" data-mode aria-label="Přepnout na světlý režim"><svg class="mode__sun" viewBox="0 0 20 20" fill="none" aria-hidden="true"><circle cx="10" cy="10" r="3.6" stroke="currentColor" stroke-width="1.5"/><path d="M10 1.8v2.4M10 15.8v2.4M1.8 10h2.4M15.8 10h2.4M4.2 4.2l1.7 1.7M14.1 14.1l1.7 1.7M4.2 15.8l1.7-1.7M14.1 5.9l1.7-1.7" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg><svg class="mode__moon" viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M16.4 12.1A7 7 0 0 1 7.9 3.6a7 7 0 1 0 8.5 8.5Z" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/></svg><span>Světlý režim</span></button>
     <a class="status" href="#kontakt" data-status><i></i><span>Otevírací doba</span></a>
+    <a class="starlink" href="https://search.google.com/local/writereview?placeid=ChIJFcjcNcaUC0cRk3D17IBNOx0" target="_blank" rel="noopener"><span class="gstar" aria-hidden="true">★</span><span><b>4,7</b> na Googlu · ohodnotit nás</span></a>
     <a class="btn" href="tel:+420603311849">Zavolat 603 311 849</a>
   </div>
 </div>
@@ -59,7 +72,7 @@
         </picture>
       </div>
       <div class="hero__outwrap" id="heroOut" aria-hidden="true">
-        <div class="hero__name hero__name--out"><span class="hero__word"><span class="ln"><span>Ve</span></span> <span class="ln"><span>Výklenku</span></span></span></div>
+        <div class="hero__name hero__name--out"><span class="hero__kicker">Řeznictví<svg viewBox="0 0 200 12" preserveAspectRatio="none"><path d="M2 8 C50 1 90 11 130 5 S180 3 198 7"/></svg></span><span class="hero__word"><span class="ln"><span>Ve</span></span> <span class="ln"><span>Výklenku</span></span></span></div>
       </div>
       <div class="hero__seal seal" aria-hidden="true">
         <svg viewBox="0 0 120 120"><defs><path id="sealp" d="M60 60 m-48 0 a48 48 0 1 1 96 0 a48 48 0 1 1 -96 0"/></defs><text><textPath href="#sealp" textLength="298">Milady Horákové 689/6 · Praha 7 ·</textPath></text></svg>
@@ -164,77 +177,127 @@
           <h2 id="sk-h" class="split"><span class="ln"><span>Co bude</span></span> <span class="ln"><span><em>k jídlu?</em></span></span></h2>
         </div>
         <div class="pitch rv">
-          <p class="pitch__k">Nákupní seznam na míru</p>
+          <p class="pitch__k">Tohle si vyzkoušejte</p>
           <p class="pitch__t">Vyberte jídlo, nebo si poskládejte burger. <mark>Spočítáme, co koupit</mark>, a&nbsp;seznam si vezmete <mark>v&nbsp;mobilu rovnou k&nbsp;pultu</mark>.</p>
         </div>
       </div>
 
-      <div class="seg rv" role="tablist" aria-label="Způsob skladby" id="seg" data-i="0">
-        <span class="seg__pill" aria-hidden="true"></span>
-        <button type="button" role="tab" id="tab-jidla" aria-controls="panel-jidla" aria-selected="true">Hotová jídla</button>
-        <button type="button" role="tab" id="tab-burger" aria-controls="panel-burger" aria-selected="false">Burger podle vás</button>
-      </div>
-
-      <div class="build__grid">
-        <div>
-          <!-- A · hotová jídla -->
-          <div class="panel" id="panel-jidla" role="tabpanel" aria-labelledby="tab-jidla">
-            <p class="step"><b>1</b> Vyberte jídlo</p>
-            <div class="dishes" id="dishes"></div>
-            <div class="people">
-              <p class="people__label">Pro kolik lidí vaříte?<small>Množství počítáme na dospělé porce.</small></p>
-              <div class="stepper" data-stepper="osob">
-                <button type="button" aria-label="Ubrat osobu">−</button>
-                <output aria-live="polite"><span>4</span></output>
-                <button type="button" aria-label="Přidat osobu">+</button>
-              </div>
-            </div>
-          </div>
-
-          <!-- B · burger -->
-          <div class="panel" id="panel-burger" role="tabpanel" aria-labelledby="tab-burger" hidden>
-            <div class="bb">
-              <div class="pal" id="pal"></div>
-              <div class="stage" id="stage">
-                <div class="stage__top">
-                  <p class="stage__name" id="burgerName">Klasik</p>
-                  <p class="stage__h">Výška<b id="burgerH">0 cm</b></p>
-                </div>
-                <div class="stage__view" id="stageView">
-                  <span class="stage__shadow" aria-hidden="true"></span>
-                  <div class="burger" id="burger" role="list" aria-label="Váš burger odspodu nahoru"></div>
-                </div>
-                <p class="stage__hint" id="stageHint">Klikněte na vrstvu a z burgeru ji vyndáte.</p>
-                <div class="stage__ctl">
-                  <div><strong>Kolik burgerů?</strong><small>Seznam vynásobíme.</small></div>
-                  <div class="stepper" data-stepper="burgeru">
-                    <button type="button" aria-label="Ubrat burger">−</button>
-                    <output aria-live="polite"><span>4</span></output>
-                    <button type="button" aria-label="Přidat burger">+</button>
-                  </div>
-                </div>
-                <div class="stage__btns">
-                  <button class="mini" type="button" id="bRandom">Zamíchat</button>
-                  <button class="mini" type="button" id="bClear">Vyprázdnit</button>
-                  <button class="btn btn--sm" type="button" id="bDone" data-magnet><span>Hotovo<span class="only-wide">, chci seznam</span></span> <svg viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M4 10h12m-5-5 5 5-5 5" stroke="currentColor" stroke-width="1.6"/></svg></button>
-                </div>
-              </div>
-            </div>
-          </div>
+      <div class="tool rv" id="tool" data-tab="-1">
+        <div class="tool__bar">
+          <p class="tool__live"><i aria-hidden="true"></i>Plánovač nákupu</p>
+          <ol class="flow" id="flow" aria-label="Postup">
+            <li class="on"><b>1</b><span>Vyberte, co vaříte</span></li>
+            <li><b>2</b><span>Dolaďte to</span></li>
+            <li><b>3</b><span>Seznam do mobilu</span></li>
+          </ol>
         </div>
 
-        <!-- účtenka -->
-        <aside class="till" id="till" aria-label="Nákupní seznam">
-          <div class="till__act" id="tillAct" hidden>
-            <button class="btn btn--sm" type="button" id="rShare">Sdílet <svg viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M10 13V3m0 0L6.5 6.5M10 3l3.5 3.5M4 11v5h12v-5" stroke="currentColor" stroke-width="1.6"/></svg></button>
-            <button class="mini" type="button" id="rImg">Obrázek</button>
-            <button class="mini" type="button" id="rCopy">Kopírovat</button>
+        <div class="choose" role="tablist" aria-label="Co chcete vařit" id="seg">
+          <button class="door door--meal" type="button" role="tab" id="tab-jidla" aria-controls="panel-jidla" aria-selected="false">
+            <span class="door__art" aria-hidden="true">
+              <span class="fan">
+                <img src="img/w/jidla/steak.webp" alt="" width="800" height="600" loading="lazy">
+                <img src="img/w/jidla/rizek.webp" alt="" width="800" height="600" loading="lazy">
+                <img src="img/w/jidla/svickova.webp" alt="" width="800" height="600" loading="lazy">
+              </span>
+            </span>
+            <span class="door__body">
+              <span class="door__k">Možnost A</span>
+              <span class="door__t">Uvařím hotové jídlo</span>
+              <span class="door__d">Svíčková, guláš, řízek a&nbsp;dalších pět klasik. Řeknete jen, pro kolik lidí vaříte.</span>
+              <span class="door__go">Vybrat jídlo <svg viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M4 10h12m-5-5 5 5-5 5" stroke="currentColor" stroke-width="1.6"/></svg></span>
+            </span>
+          </button>
+          <span class="choose__or" aria-hidden="true">nebo</span>
+          <button class="door door--burger" type="button" role="tab" id="tab-burger" aria-controls="panel-burger" aria-selected="false">
+            <span class="door__art" aria-hidden="true"><span class="xb" id="xb"></span></span>
+            <span class="door__body">
+              <span class="door__k">Možnost B</span>
+              <span class="door__t">Poskládám si burger</span>
+              <span class="door__d">Houska, maso, sýr a&nbsp;další suroviny. Vrstvíte, jak chcete, a&nbsp;burger vám roste před očima.</span>
+              <span class="door__go">Skládat burger <svg viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M4 10h12m-5-5 5 5-5 5" stroke="currentColor" stroke-width="1.6"/></svg></span>
+            </span>
+          </button>
+        </div>
+
+        <div class="build__grid" id="buildGrid" hidden>
+          <div>
+            <!-- A · hotová jídla -->
+            <div class="panel" id="panel-jidla" role="tabpanel" aria-labelledby="tab-jidla" hidden>
+              <p class="step"><b>1</b> Vyberte jídlo</p>
+              <div class="dishes" id="dishes"></div>
+              <div class="people">
+                <span class="people__pic" id="peoplePic" aria-hidden="true"></span>
+                <p class="people__label"><span class="step"><b>2</b> Pro kolik lidí vaříte?</span><strong id="peopleNm">Nejdřív vyberte jídlo</strong><small>Množství počítáme na dospělé porce.</small></p>
+                <div class="stepper" data-stepper="osob">
+                  <button type="button" aria-label="Ubrat osobu">−</button>
+                  <output aria-live="polite"><span>4</span></output>
+                  <button type="button" aria-label="Přidat osobu">+</button>
+                </div>
+                <button class="mini people__share" type="button" id="mShare" hidden><svg viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M10 13V3m0 0L6.5 6.5M10 3l3.5 3.5M4 11v5h12v-5" stroke="currentColor" stroke-width="1.6"/></svg>Pozvat na jídlo</button>
+              </div>
+            </div>
+
+            <!-- B · burger -->
+            <div class="panel" id="panel-burger" role="tabpanel" aria-labelledby="tab-burger" hidden>
+              <div class="ptabs" id="ptabs" role="tablist" aria-label="Kroky skladby burgeru"></div>
+              <div class="bb">
+                <div class="pal" id="pal"></div>
+                <div class="stage" id="stage">
+                  <div class="stage__top">
+                    <p class="stage__name"><span id="burgerName">Klasik</span><button class="stage__edit" type="button" id="bName" aria-label="Pojmenovat burger"><svg viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="m4 16 .8-3.6L13.6 3.6a1.4 1.4 0 0 1 2 0l.8.8a1.4 1.4 0 0 1 0 2L7.6 15.2 4 16Z" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/></svg></button></p>
+                    <p class="stage__h">Výška<b id="burgerH">0 cm</b></p>
+                  </div>
+                  <div class="stage__view" id="stageView">
+                    <span class="stage__shadow" aria-hidden="true"></span>
+                    <div class="burger" id="burger" role="list" aria-label="Váš burger odspodu nahoru"></div>
+                  </div>
+                  <p class="cap" id="cap"><span class="cap__bar" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span><span id="capT" aria-live="polite">0 z 12 vrstev</span></p>
+                  <p class="stage__hint" id="stageHint" aria-live="polite">Klikněte na vrstvu a z burgeru ji vyndáte.</p>
+                  <div class="stage__btns">
+                    <button class="mini" type="button" id="bRandom" aria-label="Zamíchat náhodný burger"><svg viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M3 6h3l7 8h4m0 0-2.2-2.2M17 14l-2.2 2.2M3 14h3l1.7-2M11.3 8 13 6h4m0 0-2.2-2.2M17 6l-2.2 2.2" stroke="currentColor" stroke-width="1.5"/></svg><span>Zamíchat</span></button>
+                    <button class="mini" type="button" id="bClear" aria-label="Vyprázdnit burger"><svg viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M5 6h10m-8 0V4.5h6V6m-7 0 .6 9.5h6.8L14 6" stroke="currentColor" stroke-width="1.5"/></svg><span>Vyprázdnit</span></button>
+                    <button class="mini mini--hot" type="button" id="bShare"><svg viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M10 13V3m0 0L6.5 6.5M10 3l3.5 3.5M4 11v5h12v-5" stroke="currentColor" stroke-width="1.6"/></svg><span>Sdílet</span></button>
+                    <button class="btn btn--sm stage__go" type="button" id="bDoneM">Hotovo <svg viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M4 10h12m-5-5 5 5-5 5" stroke="currentColor" stroke-width="1.6"/></svg></button>
+                  </div>
+                </div>
+              </div>
+            </div>
           </div>
-          <div class="till__slot" aria-hidden="true"></div>
-          <div class="till__feed" id="feed">
-            <div class="till__empty" id="tillEmpty"><b>Tady vyjede váš seznam</b>Vyberte jídlo, nebo dokončete burger. Co máme u&nbsp;nás a&nbsp;co koupíte jinde, rozdělíme za vás.</div>
-          </div>
-        </aside>
+
+          <!-- účtenka -->
+          <aside class="till" id="till" aria-label="Nákupní seznam">
+            <div class="till__act" id="tillAct" hidden>
+              <button class="btn btn--sm" type="button" id="rShare">Sdílet <svg viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M10 13V3m0 0L6.5 6.5M10 3l3.5 3.5M4 11v5h12v-5" stroke="currentColor" stroke-width="1.6"/></svg></button>
+              <button class="mini" type="button" id="rImg">Obrázek</button>
+              <button class="mini" type="button" id="rCopy">Kopírovat</button>
+            </div>
+            <div class="till__slot" aria-hidden="true"></div>
+            <div class="till__feed" id="feed">
+              <div class="till__empty" id="tillEmpty"><b>Tady vyjede váš seznam</b><span id="tillEmptyT">Vyberte jídlo vlevo. Co máme u&nbsp;nás a&nbsp;co koupíte jinde, rozdělíme za vás.</span></div>
+              <div class="draft" id="draft" hidden>
+                <p class="receipt__k">Váš burger</p>
+                <p class="receipt__t" id="draftName">Klasik</p>
+                <p class="receipt__for" id="draftSub"></p>
+                <hr>
+                <h4 class="draft__h"><span>Odshora dolů</span><span id="mineN"></span></h4>
+                <ol class="dl" id="mine"></ol>
+                <hr>
+                <div class="draft__n">
+                  <p><strong>Pro kolik lidí?</strong><small id="draftTot">4 burgery celkem</small></p>
+                  <div class="stepper" data-stepper="burgeru">
+                    <button type="button" aria-label="Ubrat osobu">−</button>
+                    <output aria-live="polite"><span>4</span></output>
+                    <button type="button" aria-label="Přidat osobu">+</button>
+                  </div>
+                </div>
+                <div class="draft__per"><span id="perL">Burgerů na osobu</span><span class="per" id="per" role="radiogroup" aria-labelledby="perL"><button type="button" role="radio" data-per="1" aria-checked="true">1</button><button type="button" role="radio" data-per="2" aria-checked="false">2</button><button type="button" role="radio" data-per="3" aria-checked="false">3</button></span></div>
+                <button class="btn draft__go" type="button" id="bDone" data-magnet><span>Připravit nákupní seznam</span> <svg viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M4 10h12m-5-5 5 5-5 5" stroke="currentColor" stroke-width="1.6"/></svg></button>
+              </div>
+            </div>
+            <button class="till__back" type="button" id="rBack" hidden>← Upravit burger</button>
+          </aside>
+        </div>
       </div>
     </div>
   </section>
@@ -342,6 +405,7 @@
           <p class="who__role" id="whoRole">majitel a zakladatel</p>
         </div>
         <p class="lead rv">Řezníci poradí s&nbsp;výběrem i&nbsp;přípravou a&nbsp;maso nakrájí na&nbsp;steaky.</p>
+        <a class="starlink rv" href="https://search.google.com/local/writereview?placeid=ChIJFcjcNcaUC0cRk3D17IBNOx0" target="_blank" rel="noopener"><span>Poradili vám dobře? Dejte jim hvězdičky</span><span class="gstar" aria-hidden="true">★★★★★</span></a>
       </div>
       <div class="stamps rv" id="stamps">
         <button class="stamp on" type="button" data-nm="Pavel Novák" data-role="majitel a zakladatel" aria-label="Pavel Novák, majitel a zakladatel">
@@ -361,6 +425,17 @@
           <span class="stamp__ph"><img src="img/w/p-jan-k.webp" alt="" loading="lazy" width="320" height="320"></span>
         </button>
       </div>
+    </div>
+  </section>
+
+  <!-- Výzva k hodnocení na Googlu. Čísla 4,7 a 176 jsou stav z 4. 12. 2026, občas je aktualizujte. -->
+  <section class="rate" id="hodnoceni" aria-labelledby="rate-h">
+    <div class="wrap">
+      <p class="rate__k rv">Byli jste u nás?</p>
+      <h2 id="rate-h" class="rv">Chutnalo? <em>Dejte nám hvězdičky.</em></h2>
+      <a class="rate__stars rv" href="https://search.google.com/local/writereview?placeid=ChIJFcjcNcaUC0cRk3D17IBNOx0" target="_blank" rel="noopener" aria-label="Ohodnotit Řeznictví Ve Výklenku na Googlu, otevře se v novém okně"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.6l2.9 5.9 6.5.9-4.7 4.6 1.1 6.5-5.8-3.1-5.8 3.1 1.1-6.5L2.6 9.4l6.5-.9z"/></svg><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.6l2.9 5.9 6.5.9-4.7 4.6 1.1 6.5-5.8-3.1-5.8 3.1 1.1-6.5L2.6 9.4l6.5-.9z"/></svg><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.6l2.9 5.9 6.5.9-4.7 4.6 1.1 6.5-5.8-3.1-5.8 3.1 1.1-6.5L2.6 9.4l6.5-.9z"/></svg><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.6l2.9 5.9 6.5.9-4.7 4.6 1.1 6.5-5.8-3.1-5.8 3.1 1.1-6.5L2.6 9.4l6.5-.9z"/></svg><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.6l2.9 5.9 6.5.9-4.7 4.6 1.1 6.5-5.8-3.1-5.8 3.1 1.1-6.5L2.6 9.4l6.5-.9z"/></svg></a>
+      <p class="rate__t rv">Na Googlu máme <strong>4,7 z&nbsp;5</strong> od 176 zákazníků. Jak chutnalo vám? Hodnocení zabere minutu a&nbsp;dalším lidem ze Sedmičky pomůže najít dobré maso.</p>
+      <a class="btn rv" href="https://search.google.com/local/writereview?placeid=ChIJFcjcNcaUC0cRk3D17IBNOx0" target="_blank" rel="noopener" data-magnet>Ohodnotit na Googlu <svg viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M4 10h12m-5-5 5 5-5 5" stroke="currentColor" stroke-width="1.6"/></svg></a>
     </div>
   </section>
 
@@ -399,6 +474,7 @@
       <div class="visit__cta rv">
         <a class="btn" href="tel:+420603311849" data-magnet>Zavolat a objednat <svg viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M4 10h12m-5-5 5 5-5 5" stroke="currentColor" stroke-width="1.6"/></svg></a>
         <a class="btn btn--ghost" href="https://mapy.cz/zakladni?q=Milady%20Hor%C3%A1kov%C3%A9%20689%2F6%2C%20Praha%207">Navigovat na Mapy.cz</a>
+        <a class="btn btn--ghost" href="https://search.google.com/local/writereview?placeid=ChIJFcjcNcaUC0cRk3D17IBNOx0" target="_blank" rel="noopener"><span class="gstar" aria-hidden="true">★</span> Ohodnotit na Googlu</a>
       </div>
     </div>
   </section>
@@ -408,7 +484,7 @@
   <div class="wrap">
     <div class="foot__row">
       <img src="img/logo-white.png" alt="Řeznictví Ve Výklenku" width="121" height="28" loading="lazy">
-      <nav aria-label="Patička"><a href="#maso">Maso</a><a href="#uzeniny">Uzeniny</a><a href="#skladba">Skladba jídla</a><a href="#objednavky">Objednávky</a><a href="#prodejna">Prodejna</a><a href="#kontakt">Kontakt</a></nav>
+      <nav aria-label="Patička"><a href="#maso">Maso</a><a href="#uzeniny">Uzeniny</a><a href="#skladba">Skladba jídla</a><a href="#objednavky">Objednávky</a><a href="#prodejna">Prodejna</a><a href="#kontakt">Kontakt</a><a href="https://search.google.com/local/writereview?placeid=ChIJFcjcNcaUC0cRk3D17IBNOx0" target="_blank" rel="noopener">Ohodnotit na Googlu</a></nav>
       <span>© 2026 Řeznictví Ve Výklenku</span>
       <a class="foot__top" href="#top">Nahoru <span aria-hidden="true">↑</span></a>
     </div>
@@ -421,10 +497,27 @@
   <a class="btn btn--ghost" href="tel:+420603311849">Zavolat</a>
   <a class="btn" href="#objednavky">Objednat maso</a>
 </div>
+<dialog class="share" id="share" aria-labelledby="shareT">
+  <form method="dialog" class="share__x"><button type="submit" aria-label="Zavřít">×</button></form>
+  <div class="share__pic"><canvas id="shareCv" width="1080" height="1350" role="img" aria-label="Náhled obrázku ke sdílení"></canvas></div>
+  <div class="share__body">
+    <p class="share__k" id="shareK">Pochlubte se</p>
+    <h3 id="shareT">Pošlete svůj burger dál</h3>
+    <p class="share__d" id="shareD"></p>
+    <label class="share__f"><span id="shareL">Jak se jmenuje?</span><input id="shareIn" type="text" maxlength="26" autocomplete="off" enterkeyhint="done"></label>
+    <div class="share__acts">
+      <button class="btn" type="button" id="shGo"><svg viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M10 13V3m0 0L6.5 6.5M10 3l3.5 3.5M4 11v5h12v-5" stroke="currentColor" stroke-width="1.6"/></svg><span>Sdílet</span></button>
+      <button class="mini" type="button" id="shImg">Stáhnout obrázek</button>
+      <button class="mini" type="button" id="shCopy">Kopírovat odkaz</button>
+      <a class="mini" id="shWa" target="_blank" rel="noopener">WhatsApp</a>
+      <a class="mini" id="shMail">E-mail</a>
+    </div>
+  </div>
+</dialog>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
-<script src="js/site.js?v=12" defer></script>
-<script src="js/burger-art.js?v=12" defer></script>
-<script src="js/skladba.js?v=12" defer></script>
+<script src="js/site.js?v=33" defer></script>
+<script src="js/burger-art.js?v=33" defer></script>
+<script src="js/skladba.js?v=33" defer></script>
 </body>
 </html>

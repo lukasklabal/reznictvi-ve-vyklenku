@@ -34,7 +34,27 @@
     const d = now().d, key = d === 0 ? '0' : d === 6 ? '6' : '1-5';
     $$('#hours [data-d]').forEach(el => el.classList.toggle('today', el.dataset.d === key));
   }
-  paintStatus(); setInterval(paintStatus, 60000);
+  /* rozbalovací otevírací doba v liště */
+  const hrs = $('#hrs');
+  function paintHours() {
+    if (!hrs) return;
+    const { d, m } = now(), h = H(d), s = status(), dur = x => (x >= 60 ? Math.floor(x / 60) + ' h ' : '') + (x % 60) + ' min';
+    $('#hrsState').textContent = s.open ? 'Otevřeno' : 'Zavřeno';
+    $('#hrsNote').textContent = s.open ? 'zavíráme za ' + dur(h[1] - m) : s.t.split(' · ')[1];
+    hrs.classList.toggle('closed', !s.open); hrs.classList.toggle('noday', !h);
+    if (h) { $('#hrsFrom').textContent = f(h[0]); $('#hrsTo').textContent = f(h[1]); $('#hrsDot').style.left = clamp((m - h[0]) / (h[1] - h[0])) * 100 + '%'; }
+    $('#hrsList').innerHTML = [1, 2, 3, 4, 5, 6, 0].map((x, k) => { const t = H(x); return `<li class="${x === d ? 'today' : ''}${t ? '' : ' off'}" style="--k:${k}"><span>${['Neděle', 'Pondělí', 'Úterý', 'Středa', 'Čtvrtek', 'Pátek', 'Sobota'][x]}</span><b>${t ? f(t[0]) + '–' + f(t[1]) : 'zavřeno'}</b></li>`; }).join('');
+  }
+  if (hrs) {
+    const btn = $('.status', hrs), setHrs = o => { hrs.classList.toggle('open', o); btn.setAttribute('aria-expanded', o); };
+    btn.addEventListener('click', () => setHrs(!hrs.classList.contains('open')));
+    document.addEventListener('click', e => { if (!hrs.contains(e.target)) setHrs(false); });
+    addEventListener('keydown', e => { if (e.key === 'Escape' && hrs.classList.contains('open')) { setHrs(false); btn.focus(); } });
+    $('.hrs__go', hrs).addEventListener('click', () => setHrs(false));
+    let sy = scrollY; addEventListener('scroll', () => { if (Math.abs(scrollY - sy) > 120) { sy = scrollY; setHrs(false); } }, { passive: true });
+  }
+  const tick = () => { paintStatus(); paintHours(); };
+  tick(); setInterval(tick, 60000);
 
   /* ---------- objednávky podle ročního období (pražské datum) ----------
      ?datum=2027-03-20 v adrese ukáže, jak karta vypadá jindy v roce. */
@@ -63,6 +83,23 @@
     $('#nowWhen').textContent = 'Právě teď · ' + ['leden', 'únor', 'březen', 'duben', 'květen', 'červen', 'červenec', 'srpen', 'září', 'říjen', 'listopad', 'prosinec'][mo - 1];
     $$('#year li').forEach(li => li.classList.toggle('on', li.dataset.s === key));
   })();
+
+  /* ---------- světlý / tmavý režim ---------- */
+  const rootEl = document.documentElement, modeBtns = $$('[data-mode]');
+  const paintMode = () => {
+    const light = rootEl.dataset.theme === 'light';
+    modeBtns.forEach(b => { b.setAttribute('aria-label', light ? 'Přepnout na tmavý režim' : 'Přepnout na světlý režim'); const t = $('span', b); if (t) t.textContent = light ? 'Tmavý režim' : 'Světlý režim'; });
+    $('meta[name="theme-color"]').content = light ? '#f3ede0' : '#0e0c0b';
+  };
+  const setMode = light => { if (light) rootEl.dataset.theme = 'light'; else delete rootEl.dataset.theme; try { localStorage.setItem('vv:theme', light ? 'light' : 'dark'); } catch (e) { /* soukromý režim */ } paintMode(); };
+  modeBtns.forEach(b => b.addEventListener('click', () => {
+    const light = rootEl.dataset.theme !== 'light';
+    if (reduce || !document.startViewTransition) return setMode(light);
+    /* nový režim se rozlije kruhem od tlačítka */
+    const r = b.getBoundingClientRect(), x = r.left + r.width / 2, y = r.top + r.height / 2, rad = Math.hypot(Math.max(x, innerWidth - x), Math.max(y, innerHeight - y));
+    document.startViewTransition(() => setMode(light)).ready.then(() => rootEl.animate({ clipPath: [`circle(0px at ${x}px ${y}px)`, `circle(${rad}px at ${x}px ${y}px)`] }, { duration: 700, easing: 'cubic-bezier(.22,1,.36,1)', pseudoElement: '::view-transition-new(root)' })).catch(() => {});
+  }));
+  paintMode();
 
   /* ---------- menu ---------- */
   const menuBtn = $('.nav__menu');
@@ -298,6 +335,8 @@
     if (curOn) { cx += (tx - cx) * .18; cy += (ty - cy) * .18; cur.style.transform = `translate3d(${cx.toFixed(1)}px,${cy.toFixed(1)}px,0)`; }
 
     nav.classList.toggle('solid', y > total * .82);
+    /* světlý režim: nad fotkou má lišta i údaje v rozích světlé písmo */
+    nav.classList.toggle('photo', e > .6 && y <= total * .82); hero.classList.toggle('over', e > .86);
     callbar.classList.toggle('on', y > vh * 1.2);
     requestAnimationFrame(frameLoop);
   }
