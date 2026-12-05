@@ -56,34 +56,6 @@
   const tick = () => { paintStatus(); paintHours(); };
   tick(); setInterval(tick, 60000);
 
-  /* ---------- objednávky podle ročního období (pražské datum) ----------
-     ?datum=2027-03-20 v adrese ukáže, jak karta vypadá jindy v roce. */
-  (function season() {
-    const card = $('#nowCard'); if (!card) return;
-    const S = {
-      zima: ['Zima', 'Na vývar, guláš a&nbsp;svíčkovou', 'Hovězí na dlouhé vaření a&nbsp;pečení. Řekněte, co chystáte, a&nbsp;řezník poradí s&nbsp;výběrem.', 'm-teleci', 'Plátek masa s kostí na prkně'],
-      velikonoce: ['Velikonoce', 'Jehněčí a&nbsp;skopové na Velikonoce', 'Každé jaro bereme objednávky velikonočního jehněčího a&nbsp;skopového masa, po telefonu i&nbsp;osobně v&nbsp;prodejně.', 'jehneci', 'Jehněčí maso na řeznickém prkně se sekáčkem a nožem'],
-      gril: ['Sezona grilu', 'Steaky na gril', 'Maso vám nakrájíme na steaky. Na větší grilování si o&nbsp;něj řekněte předem.', 'm-hovezi', 'Hovězí steaky na prkně se sekáčkem'],
-      podzim: ['Podzim', 'Na pečeni a&nbsp;nedělní oběd', 'Vepřové, hovězí i&nbsp;drůbež. Větší kus si řekněte předem a&nbsp;budete ho mít u&nbsp;pultu nachystaný.', 'm-drubezi', 'Celé kuře na břidlicové desce'],
-      vanoce: ['Vánoce', 'Maso na sváteční stůl', 'Vepřové a&nbsp;telecí na řízky, hovězí na svíčkovou. Řekněte si o&nbsp;maso na svátky předem a&nbsp;u&nbsp;pultu ho budete mít nachystané.', 'm-veprove', 'Vepřové kotlety na dřevěném prkně'],
-      silvestr: ['Silvestr', 'Uzeniny na chlebíčky a&nbsp;mísy', 'Šunky a&nbsp;salámy nakrájíme tolik, kolik potřebujete. Na větší množství se domluvte předem.', 'm-uzeniny', 'Nakrájený salám na tmavém prkně s chilli a rozmarýnem']
-    };
-    const q = new URLSearchParams(location.search).get('datum');
-    let y, mo, da;
-    if (/^\d{4}-\d{2}-\d{2}$/.test(q || '')) [y, mo, da] = q.split('-').map(Number);
-    else { const p = new Intl.DateTimeFormat('en-GB', { timeZone: 'Europe/Prague', year: 'numeric', month: 'numeric', day: 'numeric' }).formatToParts(new Date()), g = t => +p.find(x => x.type === t).value; y = g('year'); mo = g('month'); da = g('day'); }
-    const on = (m, d) => Date.UTC(y, m - 1, d) / 864e5, day = on(mo, da);
-    /* Velikonoční neděle (gregoriánský výpočet) */
-    const a = y % 19, b = Math.floor(y / 100), c = y % 100, h = (19 * a + b - Math.floor(b / 4) - Math.floor((b - Math.floor((b + 8) / 25) + 1) / 3) + 15) % 30,
-      l = (32 + 2 * (b % 4) + 2 * Math.floor(c / 4) - h - c % 4) % 7, m = Math.floor((a + 11 * h + 22 * l) / 451), E = on(Math.floor((h + l - 7 * m + 114) / 31), (h + l - 7 * m + 114) % 31 + 1);
-    const key = day >= on(12, 25) ? 'silvestr' : day >= on(11, 15) ? 'vanoce' : day >= on(10, 1) ? 'podzim' : day > E + 1 ? 'gril' : day >= E - 35 ? 'velikonoce' : 'zima';
-    const [tag, hd, tx, img, alt] = S[key], im = $('img', card);
-    im.removeAttribute('srcset'); im.src = `img/w/${img}.webp`; im.alt = alt; im.style.objectPosition = key === 'velikonoce' ? '50% 60%' : '';
-    $('.card__no', card).textContent = tag; $('h3', card).innerHTML = hd; $('p', card).innerHTML = tx;
-    $('#nowWhen').textContent = 'Právě teď · ' + ['leden', 'únor', 'březen', 'duben', 'květen', 'červen', 'červenec', 'srpen', 'září', 'říjen', 'listopad', 'prosinec'][mo - 1];
-    $$('#year li').forEach(li => li.classList.toggle('on', li.dataset.s === key));
-  })();
-
   /* ---------- světlý / tmavý režim ---------- */
   const rootEl = document.documentElement, modeBtns = $$('[data-mode]');
   const paintMode = () => {
@@ -246,17 +218,14 @@
   /* ---------- prvky řízené scrollem ---------- */
   const hero = $('#top'), media = $('#heroMedia'), mimg = $('img', media), nameS = $('#hero-h'), nameO = $('#heroOut'), nameOi = $('.hero__name', $('#heroOut')), frame = $('#heroFrame'),
     hEnd = $('#heroEnd'), hScroll = $('#heroScroll'), hSeal = $('.hero__seal');
-  const orders = $('#objednavky'), track = $('#track'), bar = $('#bar');
   const cine = $('#cine'), cineImg = $('#cineImg'), cineSpans = $$('[data-cine]');
   const band = $('#band'), nav = $('#nav'), callbar = $('#callbar'), progress = $('#progress');
   const t0 = performance.now();
   requestAnimationFrame(() => hero.classList.add('in'));
 
-  const deskOrders = () => innerWidth > 760 && !reduce;
-  function sizeOrders() { orders.style.height = deskOrders() ? (track.scrollWidth - innerWidth + innerHeight) + 'px' : ''; }
 
   let bx = 0, lastY = scrollY, vel = 0, litN = -1, vw = innerWidth, vh = innerHeight, docH = 1;
-  function onResize() { vw = innerWidth; vh = innerHeight; sizeOrders(); docH = document.documentElement.scrollHeight - vh; }
+  function onResize() { vw = innerWidth; vh = innerHeight; docH = document.documentElement.scrollHeight - vh; }
   addEventListener('resize', onResize); addEventListener('load', onResize);
   if (document.fonts) document.fonts.ready.then(onResize);
   new ResizeObserver(() => { docH = document.documentElement.scrollHeight - vh; }).observe(document.body);
@@ -299,16 +268,6 @@
       const sp = clamp((vh * .85 - r.top) / (r.height + vh * .3));
       const n = Math.round(sp * words.length * 1.1);
       if (n !== litN) { litN = n; words.forEach((w2, i) => w2.classList.toggle('on', i < n)); }
-    }
-
-    /* objednávky: vodorovný průjezd */
-    if (deskOrders()) {
-      const r = orders.getBoundingClientRect();
-      if (r.top < vh && r.bottom > 0) {
-        const op = clamp(-r.top / Math.max(orders.offsetHeight - vh, 1));
-        track.style.transform = `translate3d(${(-op * (track.scrollWidth - vw)).toFixed(1)}px,0,0)`;
-        bar.style.setProperty('--p', op.toFixed(4));
-      }
     }
 
     /* pás s fotkou */
