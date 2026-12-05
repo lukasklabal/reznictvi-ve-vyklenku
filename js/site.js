@@ -190,6 +190,63 @@
   }), { threshold: .4 });
   teamIO.observe($('#tym'));
 
+  /* ---------- kontakt: mapa okolí ----------
+     Kresba z OpenStreetMap (tools/build_map.py) se načte, až se k ní dojede.
+     Výřez se dopočítá podle tvaru rámečku, značky stojí na souřadnicích v metrech od prodejny. */
+  const mapEl = $('#map');
+  if (mapEl) {
+    const mapBox = mapEl.parentElement, geo = $('#mapGeo'), marks = $$('[data-x]', mapEl);
+    const DATA = [-500, -450, 640, 450];
+    let mapSvg = null;
+    const fitMap = () => {
+      const w = mapEl.clientWidth, h = mapEl.clientHeight;
+      if (!mapSvg || !w || !h) return;
+      const A = w / h;
+      /* na šířku musí být vidět i metro Vltavská, na výšku stačí okolí prodejny */
+      const R = A > 1.3 ? [-300, -170, 470, 130] : [-150, -215, 235, 225];
+      let rw = R[2] - R[0], rh = R[3] - R[1];
+      if (A > rw / rh) rw = rh * A; else rh = rw / A;
+      const cx = clamp((R[0] + R[2]) / 2, DATA[0] + rw / 2, DATA[2] - rw / 2), cy = clamp((R[1] + R[3]) / 2, DATA[1] + rh / 2, DATA[3] - rh / 2);
+      const vx = cx - rw / 2;
+      let vy = cy - rh / 2;
+      /* karta „Jak k nám“ leží přes mapu: kdyby zakryla prodejnu, výřez se posune, aby značka stála nad ní */
+      const way = $('.way', mapBox);
+      if (way && getComputedStyle(way).position === 'absolute') {
+        const mr = mapEl.getBoundingClientRect(), wr = way.getBoundingClientRect();
+        const sx = -vx / rw * w, sy = -vy / rh * h, free = wr.top - mr.top - 58;
+        if (sx - 48 < wr.right - mr.left && sy > free) vy = Math.min(vy + (sy - free) / h * rh, DATA[3] - rh);
+      }
+      mapSvg.setAttribute('viewBox', `${vx.toFixed(1)} ${vy.toFixed(1)} ${rw.toFixed(1)} ${rh.toFixed(1)}`);
+      /* na úzké mapě je metro jen šipka u okraje a zastávce stačí ikona (název je hned pod mapou) */
+      mapEl.classList.toggle('narrow', A <= 1.3);
+      marks.forEach(m => {
+        let x = (+m.dataset.x - vx) / rw, y = (+m.dataset.y - vy) / rh;
+        const out = x < .05 || x > .95 || y < .08 || y > .92;
+        if (m.hasAttribute('data-edge')) { m.classList.toggle('edge', out); x = clamp(x, .05, .92); y = clamp(y, .12, .88); } else m.hidden = out;
+        /* název ulice se nesmí uříznout o okraj: posune se po ulici dovnitř */
+        if (!out && m.classList.contains('map__lbl')) {
+          const a = (parseFloat(m.style.getPropertyValue('--r')) || 0) * Math.PI / 180;
+          const hw = (m.offsetWidth / 2 * Math.abs(Math.cos(a)) + m.offsetHeight / 2 * Math.abs(Math.sin(a)) + 8) / w;
+          const nx = clamp(x, hw, 1 - hw); if (Math.abs(Math.cos(a)) > .3) y += (nx - x) * w * Math.tan(a) / h; x = nx;
+        }
+        m.style.left = (x * 100).toFixed(2) + '%'; m.style.top = (y * 100).toFixed(2) + '%';
+        if (m.classList.contains('map__shop')) { mapEl.style.setProperty('--sx', m.style.left); mapEl.style.setProperty('--sy', m.style.top); }
+      });
+    };
+    const loadMap = () => fetch('img/mapa.svg').then(r => { if (!r.ok) throw new Error(r.status); return r.text(); }).then(t => {
+      geo.innerHTML = t; mapSvg = $('svg', geo); fitMap(); mapEl.classList.add('ready');
+    }).catch(() => mapBox.classList.add('nomap'));
+    new IntersectionObserver((es, o) => { if (es[0].isIntersecting) { o.disconnect(); loadMap(); } }, { rootMargin: '900px 0px' }).observe(mapEl);
+    new IntersectionObserver((es, o) => { if (es[0].isIntersecting) { o.disconnect(); mapEl.classList.add('in'); } }, { threshold: .35 }).observe(mapEl);
+    const mapRO = new ResizeObserver(fitMap); mapRO.observe(mapEl);
+    if ($('.way', mapBox)) mapRO.observe($('.way', mapBox));
+    /* najetí na řádek „Jak k nám“ zvýrazní zastávku a trasu */
+    $$('.way__list li').forEach((li, i) => {
+      li.addEventListener('mouseenter', () => { mapEl.dataset.hl = i ? 'metro' : 'tram'; });
+      li.addEventListener('mouseleave', () => { delete mapEl.dataset.hl; });
+    });
+  }
+
   /* ---------- patička: písmena, která se dají postrčit ---------- */
   const fw = $('#footWord');
   fw.innerHTML = [...fw.textContent].map(ch => ch === ' ' ? ' ' : `<span>${ch}</span>`).join('');

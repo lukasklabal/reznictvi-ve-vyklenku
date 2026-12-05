@@ -140,7 +140,10 @@
   const MAX = 12;
 
   /* ---------- stav ---------- */
-  const st = { tab: -1, meal: null, osob: 4, bun: 'bs', layers: [], burgeru: 4, per: 1, name: '', receipt: null, burgerReady: false };
+  const st = { tab: -1, meal: null, osob: 4, when: '', bun: 'bs', layers: [], burgeru: 4, per: 1, name: '', rival: null, receipt: null, burgerReady: false };
+  /* odkazy ke sdílení vedou přes stránky burger/, pozvanka/ a seznam/: mají vlastní náhled do chatu */
+  const SITE = location.origin + location.pathname.replace(/[^/]*$/, '');
+  const cleanWhen = s => String(s || '').replace(/[#<>~]/g, '').replace(/\s+/g, ' ').trim().slice(0, 40);
 
   /* ==========================================================================
      Seznamy
@@ -149,7 +152,7 @@
     const m = MEALS.find(x => x.id === id);
     const shop = [], other = [];
     m.items.forEach(([nm, q, u, w, note]) => (w === ELSE ? other : shop).push({ n: nm, q: q ? fmtQ(q * n, u) : note, ask: w === ASK }));
-    return { code: `m.${id}.${n}`, title: m.nm, sub: `pro ${n} ${pl(n, P.os)}`, shop, other };
+    return { code: `m.${id}.${n}` + (st.when ? '~' + encodeURIComponent(st.when) : ''), title: m.nm, sub: `pro ${n} ${pl(n, P.os)}`, when: st.when, shop, other };
   }
   function burgerList() {
     const lidi = st.burgeru, n = lidi * st.per, shop = [], other = [], cnt = {};
@@ -196,6 +199,7 @@
       <p class="receipt__k">Nákupní seznam</p>
       <p class="receipt__t">${esc(r.title)}</p>
       <p class="receipt__for">${esc(r.sub)}</p>
+      ${r.when ? `<p class="receipt__inv"><span>Pozvánka</span> ${esc(r.when)}</p>` : ''}
       <hr>
       <h4>U nás v řeznictví<span>${r.shop.length} ${pl(r.shop.length, P.pol)}</span></h4>
       <ul class="rl">${rows(r.shop, 0, ch)}</ul>
@@ -223,9 +227,11 @@
     try { localStorage.setItem('vv:' + st.receipt.code, JSON.stringify(ks)); } catch (err) { /* soukromý režim */ }
   });
 
-  const shareUrl = () => location.origin + location.pathname + '#seznam=' + st.receipt.code;
+  const shareUrl = () => SITE + 'seznam/#' + st.receipt.code;
   function receiptText() {
-    const r = st.receipt, L = [`Nákupní seznam: ${r.title} (${r.sub})`, '', 'U NÁS V ŘEZNICTVÍ VE VÝKLENKU'];
+    const r = st.receipt, L = [`Nákupní seznam: ${r.title} (${r.sub})`];
+    if (r.when) L.push(`Kdy: ${r.when}`);
+    L.push('', 'U NÁS V ŘEZNICTVÍ VE VÝKLENKU');
     r.shop.forEach(i => L.push(`☐ ${i.n}${i.ask ? ' *' : ''} — ${i.q}`));
     if (r.shop.some(i => i.ask)) L.push('* podle denní nabídky, zeptejte se u pultu');
     if (r.other.length) { L.push('', 'JINDE'); r.other.forEach(i => L.push(`☐ ${i.n} — ${i.q}`)); }
@@ -237,6 +243,17 @@
     catch (e) { const ta = document.createElement('textarea'); ta.value = t; ta.style.cssText = 'position:fixed;opacity:0'; document.body.append(ta); ta.select(); let ok = false; try { ok = document.execCommand('copy'); } catch (er) { /* nic */ } ta.remove(); return ok; }
   }
   $('#rCopy').addEventListener('click', async () => toast(await copyText(receiptText() + '\n' + shareUrl()) ? 'Seznam je zkopírovaný' : 'Kopírování se nepovedlo'));
+  /* tisk: na papír jde jen účtenka, zbytek stránky se schová */
+  $('#rPrint').addEventListener('click', () => {
+    const r = $('.receipt', feed); if (!r) return;
+    const old = $('#printBox'); if (old) old.remove();
+    const box = document.createElement('div'), copy = r.cloneNode(true);
+    box.id = 'printBox'; copy.classList.remove('print'); box.append(copy); document.body.append(box);
+    document.documentElement.classList.add('printing');
+    const after = () => { box.remove(); document.documentElement.classList.remove('printing'); removeEventListener('afterprint', after); };
+    addEventListener('afterprint', after);
+    print();
+  });
   $('#rShare').addEventListener('click', async () => {
     const data = { title: 'Nákupní seznam · Řeznictví Ve Výklenku', text: receiptText(), url: shareUrl() };
     if (navigator.share) { try { await navigator.share(data); } catch (e) { /* zrušeno */ } return; }
@@ -260,7 +277,7 @@
     const groups = [['U NÁS V ŘEZNICTVÍ', r.shop, red]]; if (r.other.length) groups.push(['JINDE', r.other, ink]);
     let hh = 0;
     groups.forEach(([, list]) => { hh += 112; list.forEach(it => { x.font = F.qty; const qw = x.measureText(it.q).width; x.font = F.body; hh += wrap(x, it.n + (it.ask ? ' *' : ''), W - pad * 2 - 70 - qw - 30).length * 44 + 30; }); hh += 40; });
-    const Hh = 530 + hh + 360;
+    const Hh = 530 + hh + 360 + (r.when ? 64 : 0);
     c.width = W; c.height = Hh;
     /* papír se zubatým okrajem */
     x.fillStyle = '#0e0c0b'; x.fillRect(0, 0, W, Hh);
@@ -273,6 +290,12 @@
     x.fillText('NÁKUPNÍ SEZNAM', W / 2, y); y += 100; try { x.letterSpacing = '0px'; } catch (e) { /* nic */ }
     x.fillStyle = red; x.font = '700 104px Caveat, cursive'; x.fillText(r.title, W / 2, y, W - pad * 2); y += 58;
     x.fillStyle = muted; x.font = F.small; x.fillText(r.sub, W / 2, y); y += 56;
+    if (r.when) {
+      /* pozvánka: žlutá cenovka s časem */
+      x.font = '700 44px Caveat, cursive'; const tw = Math.min(W - pad * 2, x.measureText('Pozvánka · ' + r.when).width + 56);
+      x.save(); x.translate(W / 2, y - 4); x.rotate(-.025); x.fillStyle = '#f6d63a'; x.fillRect(-tw / 2, -40, tw, 58);
+      x.fillStyle = ink; x.fillText('Pozvánka · ' + r.when, 0, 4, tw - 40); x.restore(); y += 64;
+    }
     const dash = () => { x.strokeStyle = 'rgba(29,26,23,.3)'; x.lineWidth = 3; x.setLineDash([12, 10]); x.beginPath(); x.moveTo(pad, y); x.lineTo(W - pad, y); x.stroke(); x.setLineDash([]); };
     groups.forEach(([label, list, col]) => {
       dash(); y += 62;
@@ -333,7 +356,7 @@
       if (!reduce) $$('.idea', box).forEach((b, k) => b.animate([{ opacity: 0, transform: 'translateY(8px)' }, { opacity: 1, transform: 'none' }], { duration: 360, delay: k * 40, fill: 'backwards', easing: 'cubic-bezier(.2,.8,.2,1)' }));
       box.onclick = e => {
         const b = e.target.closest('[data-meal]'); if (!b) return;
-        setTab(0); pickMeal(b.dataset.meal, true);
+        setTab(0); st.when = ''; pickMeal(b.dataset.meal, true);
         $('#skladba').scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'start' });
       };
     });
@@ -343,7 +366,7 @@
 
   dishesEl.addEventListener('click', e => {
     const b = e.target.closest('.dish'); if (!b) return;
-    pickMeal(b.dataset.id, true);
+    st.when = ''; pickMeal(b.dataset.id, true);
     if (narrow()) setTimeout(() => $('.people').scrollIntoView({ behavior: 'smooth', block: 'center' }), 250);
   });
 
@@ -370,7 +393,8 @@
   const keyOf = id => ING[id].cat === 'bun' ? 'top:' + id : ING[id].k;
   const TIPS = {
     bun: 'Základ, který všechno podrží. Vyberte jednu.',
-    maso: 'Hovězí burger 150 g, nebo plátek krkovičky. Klidně obojí, klidně dvakrát.',
+    /* zdroj: původní web řeznictví (mleté na hamburgery jen z hovězího předního, pera a krku) */
+    maso: 'Mleté na burgery děláme jen z hovězího předního, z pera a krku. Má akorát libového masa i tuku.',
     syr: 'Plátek sýra se na teplém mase rozteče.',
     uz: 'Slanina, šunka, chorizo nebo prosciutto od našeho pultu.',
     zel: 'Něco čerstvého a křupavého k masu.',
@@ -485,6 +509,34 @@
     if (ids.includes('sc') || ids.includes('se') || ids.includes('su')) return 'Cheeseburger';
     return 'Klasik';
   }
+  /* ---------- trumfy: čtyři čísla, ve kterých se burgery přetahují ---------- */
+  const STATS = [['v', 'Výška'], ['m', 'Maso'], ['s', 'Sýr'], ['p', 'Pálivost']];
+  function statsOf(bun, ids) {
+    const b = A.art('base:' + bun), t = A.art('top:' + bun);
+    const h = (b.g + b.t + ids.reduce((s, id) => s + A.art(ING[id].k).t, 0) + t.top - 4) * 11 / 272;
+    return { v: Math.round(h * 10) / 10, m: ids.filter(i => ING[i].meat).length, s: ids.filter(i => ING[i].cat === 'syr').length, p: ids.filter(i => ING[i].hot).length };
+  }
+  const myStats = () => statsOf(st.bun, st.layers.map(l => l.id));
+  const statTxt = (k, v) => k === 'v' ? v.toLocaleString('cs-CZ', { minimumFractionDigits: 1, maximumFractionDigits: 1 }) + ' cm' : k === 'p' ? `${Math.min(v, 3)}/3` : v + '×';
+  /* skóre proti burgeru, který přišel v odkazu */
+  function duelScore() {
+    const me = myStats(), rv = st.rival.s; let w = 0, l = 0;
+    STATS.forEach(([k]) => { if (me[k] > rv[k]) w++; else if (me[k] < rv[k]) l++; });
+    return { me, rv, w, l };
+  }
+  function paintDuel() {
+    const el = document.getElementById('duel'); if (!el) return;
+    el.hidden = !st.rival; if (!st.rival) return;
+    const { me, rv, w, l } = duelScore();
+    $('#duelK', el).textContent = st.rival.o ? 'Odveta!' : 'Výzva';
+    $('#duelName', el).textContent = `„${st.rival.name}“`;
+    $('#duelStats', el).innerHTML = STATS.map(([k, label]) => {
+      const a = me[k], b = rv[k], c = a > b ? 'win' : a < b ? 'lose' : 'tie';
+      const big = k === 'p' ? `<span class="heat" role="img" aria-label="${Math.min(a, 3)} ze 3">${[0, 1, 2].map(j => `<i${j < a ? ' class="on"' : ''}></i>`).join('')}</span>` : statTxt(k, a);
+      return `<li class="${c}"><span class="duel__l">${label}</span><b>${big}</b><small><i aria-hidden="true">${c === 'win' ? '▲' : c === 'lose' ? '▼' : '='}</i> soupeř ${k === 'v' ? statTxt(k, b).replace(' cm', '') : statTxt(k, b)}</small></li>`;
+    }).join('');
+    $('#duelScore', el).innerHTML = `<b>${w}<i>:</i>${l}</b><span>${w > l ? 'Vedete' : w < l ? 'Prohráváte' : 'Remíza'}</span>`;
+  }
   const burgerCode = () => `b.${st.burgeru}${st.per > 1 ? 'x' + st.per : ''}.${st.bun}.${st.layers.map(l => l.id).join('-')}${st.name ? '.' + st.name : ''}`;
   function paintTot() {
     const n = st.burgeru * st.per; $('#draftTot').textContent = `${n} ${pl(n, P.bur)} celkem`;
@@ -512,7 +564,7 @@
     const s = Math.min(1.3, (view.clientHeight - 30) / (total + 26), (view.clientWidth - 10) / 318);
     fitS = s; fitTotal = total;
     burgerEl.style.setProperty('--bs', s.toFixed(4));
-    hEl.textContent = (total * 11 / 272).toLocaleString('cs-CZ', { maximumFractionDigits: 1, minimumFractionDigits: 1 }) + ' cm';
+    hEl.innerHTML = (total * 11 / 272).toLocaleString('cs-CZ', { maximumFractionDigits: 1, minimumFractionDigits: 1 }) + '<small> cm</small>';
     const cnt = {}; st.layers.forEach(l => cnt[l.id] = (cnt[l.id] || 0) + 1);
     $$('[data-add]', pal).forEach(b => { const c = cnt[b.dataset.add] || 0; b.classList.toggle('has', c > 0); b.parentNode.classList.toggle('has', c > 0); b.nextElementSibling.tabIndex = c ? 0 : -1; if (c) $('em', b).textContent = c + '×'; });
     const n = st.layers.length, full = n >= MAX;
@@ -542,6 +594,7 @@
     const nm = burgerName();
     $('#draftName').textContent = nm;
     if (nm !== lastName) { lastName = nm; nameEl.textContent = nm; if (!reduce) nameEl.animate([{ transform: 'rotate(-3deg) scale(.7)', opacity: 0 }, { transform: 'rotate(-3deg) scale(1)', opacity: 1 }], { duration: 420, easing: 'cubic-bezier(.34,1.56,.64,1)' }); }
+    paintDuel();
     burgerEl.classList.remove('done');
     if (st.receipt && st.receipt.code[0] === 'b' && st.receipt.code !== burgerCode()) clearReceipt();
   }
@@ -655,7 +708,7 @@
     burgerEl.classList.remove('done', 'squash'); void burgerEl.offsetWidth; burgerEl.classList.add('done');
     hint('Hotovo. Seznam vyjíždí.');
     setTimeout(() => {
-      showReceipt(burgerList(), true);
+      showReceipt(burgerList(), true); hint(verdict());
       if (narrow()) $('#till').scrollIntoView({ behavior: 'smooth', block: 'start' });
     }, reduce ? 0 : 950);
   }
@@ -721,13 +774,17 @@
   const host = () => location.host + (location.pathname.replace(/index\.html$/, '').replace(/\/$/, ''));
   /* co na burger říká řezník */
   function verdict() {
-    const ids = st.layers.map(l => l.id), n = ids.length, meats = ids.filter(i => ING[i].meat).length;
+    const ids = st.layers.map(l => l.id), n = ids.length, s = myStats();
     if (n >= 11) return 'Do pusy to nedáte. Ale zkuste to.';
-    if (meats >= 3) return 'Trojitá nálož masa. Řezník smeká.';
-    if (meats === 2) return 'Dvojitá porce masa. Řezník kývá.';
-    if (!meats) return 'Bez masa? Řezník dělá, že to nevidí.';
-    if (ids.some(i => ING[i].hot)) return 'Pálí jako čert. Mléko mějte po ruce.';
+    if (s.m >= 3) return 'Trojitá nálož masa. Řezník smeká.';
+    if (s.m === 2) return 'Dvojitá porce masa. Řezník kývá.';
+    if (!s.m) return 'Bez masa? Řezník dělá, že to nevidí.';
+    if (s.p >= 2) return 'Dvakrát pálivé. Hasiči jsou v pohotovosti.';
+    if (s.p) return 'Pálí jako čert. Mléko mějte po ruce.';
     if (ids.some(i => ING[i].egg)) return 'Snídaně šampionů.';
+    if (s.s >= 2) return 'Dva sýry. Tohle se bude táhnout.';
+    if (ids.includes('pk')) return 'Krkovička místo hovězího. Ví, co dělá.';
+    if (ids.includes('sn')) return 'Niva na burgeru? Odvážné. Řezník to bere.';
     if (!ids.some(i => ING[i].cat === 'zel')) return 'Zelenina má dnes volno.';
     return 'Poctivá klasika. Tak se to má dělat.';
   }
@@ -744,21 +801,31 @@
     let g = x.createRadialGradient(W / 2, 230, 0, W / 2, 230, 780); g.addColorStop(0, 'rgba(227,16,26,.36)'); g.addColorStop(1, 'rgba(227,16,26,0)'); x.fillStyle = g; x.fillRect(0, 0, W, Hh);
     g = x.createRadialGradient(W / 2, 860, 0, W / 2, 860, 520); g.addColorStop(0, 'rgba(243,238,230,.11)'); g.addColorStop(1, 'rgba(243,238,230,0)'); x.fillStyle = g; x.fillRect(0, 0, W, Hh);
     if (logo) x.drawImage(logo, (W - 320) / 2, 62, 320, 320 * logo.naturalHeight / logo.naturalWidth);
-    x.textAlign = 'center'; x.fillStyle = 'rgba(243,238,230,.62)'; x.font = '600 25px Inter, sans-serif'; sp(x, '7px'); x.fillText('MŮJ BURGER Z VÝKLENKU', W / 2, 200); sp(x, '0px');
+    x.textAlign = 'center'; x.fillStyle = 'rgba(243,238,230,.62)'; x.font = '600 25px Inter, sans-serif'; sp(x, '7px'); x.fillText(st.rival ? 'MOJE ODVETA Z VÝKLENKU' : 'MŮJ BURGER Z VÝKLENKU', W / 2, 200); sp(x, '0px');
     const name = burgerName(); let fs = 172; do { fs -= 6; x.font = `700 ${fs}px Caveat, cursive`; } while (x.measureText(name).width > 900 && fs > 64);
     x.save(); x.translate(W / 2, 326); x.rotate(-.045); x.fillStyle = '#f6d63a'; x.fillText(name, 0, 0); x.restore();
     /* burger: stejné skládání jako ve scéně */
     let y = arts[0].g; const bot = arts.map(a => { const b = y - a.b; y += a.t; return b; });
-    const lo = Math.min(...bot), total = y + arts[arts.length - 1].top - lo, k = Math.min(820 / A.W, 640 / total), baseY = 1052;
+    const lo = Math.min(...bot), total = y + arts[arts.length - 1].top - lo, k = Math.min(820 / A.W, 590 / total), baseY = 994;
     x.save(); x.translate(W / 2, baseY - 8 * k); x.scale(1, .15); g = x.createRadialGradient(0, 0, 0, 0, 0, 176 * k); g.addColorStop(0, 'rgba(0,0,0,.7)'); g.addColorStop(1, 'rgba(0,0,0,0)'); x.fillStyle = g; x.fillRect(-200 * k, -200 * k, 400 * k, 400 * k); x.restore();
     arts.forEach((a, i) => x.drawImage(bms[i], W / 2 - A.CX * k, baseY - (bot[i] - lo + a.H) * k, A.W * k, a.H * k));
-    const n = st.layers.length;
-    x.fillStyle = 'rgba(243,238,230,.74)'; x.font = '600 30px Inter, sans-serif'; x.fillText(`${n} ${pl(n, P.vr)}  ·  ${hEl.textContent} na výšku`, W / 2, 1118);
-    x.fillStyle = '#f3eee6'; fs = 66; const v = verdict(); do { fs -= 3; x.font = `700 ${fs}px Caveat, cursive`; } while (x.measureText(v).width > 960 && fs > 36); x.fillText(v, W / 2, 1186);
+    /* trumfy jako na hrací kartě; co je lepší než u soupeře, svítí žlutě */
+    const me = myStats(), rv = st.rival && st.rival.s, bw = 226, gap = 16, x0 = (W - bw * 4 - gap * 3) / 2, y0 = 1030, bh = 108;
+    const box = (bx, by, w, h, r) => { x.beginPath(); if (x.roundRect) x.roundRect(bx, by, w, h, r); else x.rect(bx, by, w, h); };
+    STATS.forEach(([key, label], i) => {
+      const bx = x0 + i * (bw + gap), win = rv && me[key] > rv[key];
+      box(bx, y0, bw, bh, 20); x.fillStyle = win ? 'rgba(246,214,58,.1)' : 'rgba(243,238,230,.06)'; x.fill();
+      x.lineWidth = 2; x.strokeStyle = win ? 'rgba(246,214,58,.75)' : 'rgba(243,238,230,.16)'; x.stroke();
+      x.textAlign = 'left'; x.fillStyle = 'rgba(243,238,230,.62)'; x.font = '600 19px Inter, sans-serif'; sp(x, '4px'); x.fillText(label.toUpperCase(), bx + 22, y0 + 36); sp(x, '0px');
+      if (key === 'p') for (let j = 0; j < 3; j++) { box(bx + 22 + j * 46, y0 + 58, 38, 26, 7); x.fillStyle = j < me.p ? '#e3101a' : 'rgba(243,238,230,.14)'; x.fill(); }
+      else { x.fillStyle = win ? '#f6d63a' : '#f3eee6'; x.font = '800 46px "Bricolage Grotesque", sans-serif'; x.fillText(statTxt(key, me[key]), bx + 22, y0 + 88, bw - 40); }
+    });
+    x.textAlign = 'center';
+    x.fillStyle = '#f3eee6'; fs = 62; const v = verdict(); do { fs -= 3; x.font = `700 ${fs}px Caveat, cursive`; } while (x.measureText(v).width > 960 && fs > 36); x.fillText(v, W / 2, 1194);
     band(x, W, Hh, 'Trumfneš ho? Poskládej si vlastní', host());
   }
   async function mealCard() {
-    const W = 1080, Hh = 1350, x = cv.getContext('2d'), m = MEALS.find(q => q.id === st.meal), when = clean(shIn.value); await cardFonts();
+    const W = 1080, Hh = 1350, x = cv.getContext('2d'), m = MEALS.find(q => q.id === st.meal), when = cleanWhen(shIn.value); await cardFonts();
     const [photo, logo] = await Promise.all([loadImg(`img/w/jidla/${m.id}.webp`), loadImg('img/logo-white.png').catch(() => null)]);
     x.clearRect(0, 0, W, Hh); x.fillStyle = '#0e0c0b'; x.fillRect(0, 0, W, Hh);
     x.drawImage(photo, 0, 0, W, W * photo.naturalHeight / photo.naturalWidth);
@@ -776,10 +843,13 @@
   }
   const paintCard = () => (shKind === 'b' ? burgerCard() : mealCard()).catch(() => { });
   function shareData() {
-    const base = location.origin + location.pathname;
-    if (shKind === 'b') { const nm = burgerName(); return { title: `Burger ${nm} · Řeznictví Ve Výklenku`, text: `Tohle je můj burger „${nm}“. Trumfneš ho?`, url: base + '#burger=' + st.bun + '.' + st.layers.map(l => l.id).join('-') + (st.name ? '.' + encodeURIComponent(st.name) : ''), file: 'muj-burger.png' }; }
-    const m = MEALS.find(q => q.id === st.meal), a = ACC[m.id], when = clean(shIn.value);
-    return { title: `Pozvánka: ${m.nm}`, text: `Zvu vás na ${a.charAt(0).toLowerCase() + a.slice(1)}${when ? ' ' + when : ''}. Nákupní seznam:`, url: base + '#seznam=m.' + m.id + '.' + st.osob, file: 'pozvanka.png' };
+    if (shKind === 'b') {
+      const nm = burgerName(), s = myStats(), url = SITE + 'burger/#' + (st.rival ? '!' : '') + st.bun + '.' + st.layers.map(l => l.id).join('-') + (st.name ? '.' + encodeURIComponent(st.name) : '');
+      if (st.rival) { const { w, l } = duelScore(); return { title: `Odveta: burger ${nm}`, text: `Odveta na tvůj burger „${st.rival.name}“! Můj „${nm}“ ${w > l ? 'vede' : w < l ? 'zatím prohrává' : 'drží remízu'} ${w}:${l}. Tvůj tah.`, url, file: 'odveta.png' }; }
+      return { title: `Burger ${nm} · Řeznictví Ve Výklenku`, text: `Tohle je můj burger „${nm}“: ${statTxt('v', s.v)} na výšku, ${s.m}× maso. Trumfneš ho?`, url, file: 'muj-burger.png' };
+    }
+    const m = MEALS.find(q => q.id === st.meal), a = ACC[m.id], when = cleanWhen(shIn.value);
+    return { title: `Pozvánka: ${m.nm}`, text: `Zvu vás na ${a.charAt(0).toLowerCase() + a.slice(1)}${when ? ' ' + when : ''}. Nákupní seznam je v odkazu:`, url: SITE + 'pozvanka/' + m.id + '/#' + st.osob + (when ? '~' + encodeURIComponent(when) : ''), file: 'pozvanka.png' };
   }
   function paintLinks() {
     const d = shareData();
@@ -790,11 +860,12 @@
     if (kind === 'b' && !st.layers.length) return hint('Nejdřív přidejte aspoň jednu vrstvu.');
     if (kind === 'm' && !st.meal) return;
     shKind = kind; const b = kind === 'b';
-    $('#shareK').textContent = b ? 'Pochlubte se' : 'Pozvěte na jídlo';
-    $('#shareT').textContent = b ? 'Pošlete svůj burger dál' : 'Pošlete pozvánku';
-    $('#shareD').textContent = b ? 'Kamarád si ho otevře v plánovači, může ho předělat a zkusit vás trumfnout.' : 'Obrázek s jídlem a odkaz na nákupní seznam. Kdo ho otevře, ví, co se bude vařit a co koupit.';
+    $('#shareK').textContent = b ? (st.rival ? 'Odveta' : 'Výzva') : 'Pozvěte na jídlo';
+    $('#shareT').textContent = b ? (st.rival ? 'Pošlete odvetu' : 'Vyzvěte kamaráda') : 'Pošlete pozvánku';
+    $('#shareD').textContent = b ? (st.rival ? `Obrázek i odkaz se skóre proti burgeru „${st.rival.name}“. Kamarád ho otevře v plánovači a bude na tahu.` : 'Pošlete mu svůj burger i s čísly. Otevře si ho v plánovači, předělá ho a zkusí vás trumfnout.') : 'Obrázek s jídlem a odkaz na nákupní seznam. Kdo ho otevře, ví, co se bude vařit a co koupit.';
     $('#shareL').textContent = b ? 'Jak se jmenuje?' : 'Kdy? (nepovinné)';
-    shIn.value = b ? st.name : ''; shIn.placeholder = b ? burgerAuto() : 'např. v sobotu v 18:00';
+    shIn.maxLength = b ? 26 : 40;
+    shIn.value = b ? st.name : st.when; shIn.placeholder = b ? burgerAuto() : 'např. v sobotu v 18:00';
     $('#shGo span').textContent = navigator.share ? 'Sdílet' : 'Kopírovat text a odkaz';
     paintCard(); paintLinks();
     if (!dlg.open) dlg.showModal();
@@ -822,29 +893,50 @@
   $('#bShare').addEventListener('click', () => openShare('b'));
   $('#bName').addEventListener('click', () => openShare('b', true));
   $('#mShare').addEventListener('click', () => openShare('m'));
+  $('#duelGo').addEventListener('click', () => openShare('b'));
+  $('#duelX').addEventListener('click', () => { st.rival = null; paintDuel(); hint('Výzva je pryč. Skládejte, jak chcete.'); });
 
   /* ---------- seznam z odkazu (#seznam=…) ---------- */
-  /* odkaz míří doprostřed stránky: odskočit hned a po načtení fotek ještě jednou dorovnat */
-  const arrive = (el, block) => { tool.classList.add('in'); const go = () => el.scrollIntoView({ block, behavior: 'instant' }); go(); requestAnimationFrame(go); if (document.readyState !== 'complete') addEventListener('load', () => setTimeout(go, 200)); };
+  /* Odkaz míří doprostřed stránky: odskočit hned, pak ještě dorovnat, až doběhne zmenšení voleb
+     nahoře a načtou se fotky. Náběhová animace panelů posouvá obsah o 24 px, takže ji tu vynecháme.
+     Jakmile návštěvník sám scrolluje, už se do toho nemluví. */
+  const arrive = (el, block) => {
+    tool.classList.add('in');
+    [...$$('.panel', tool), $('#duel')].forEach(p => { p.style.animation = 'none'; });
+    let own = false; const mine = () => { own = true; };
+    ['wheel', 'touchstart', 'keydown', 'pointerdown'].forEach(t => addEventListener(t, mine, { once: true, passive: true }));
+    const go = () => { if (!own) el.scrollIntoView({ block, behavior: 'instant' }); };
+    go(); requestAnimationFrame(go); setTimeout(go, 900);
+    if (document.readyState !== 'complete') addEventListener('load', () => setTimeout(go, 200));
+  };
   (function restore() {
     let hash = ''; try { hash = decodeURIComponent(location.hash); } catch (e) { return; }
-    /* burger od kamaráda: otevře se rovnou ve skladbě */
-    const hb = hash.match(/^#burger=([a-z]{2})\.([a-z-]*)(?:\.(.*))?$/);
-    if (hb && ING[hb[1]] && ING[hb[1]].cat === 'bun') {
-      st.bun = hb[1]; st.name = clean(hb[3]); setTab(1, true);
-      hb[2].split('-').filter(id => ING[id] && ING[id].cat !== 'bun').slice(0, MAX).forEach(id => addLayer(id, true));
-      hint('Tenhle burger vám někdo poslal. Trumfnete ho?');
-      arrive(tool, 'start'); setTimeout(() => toast('Tenhle burger vám někdo poslal. Trumfnete ho?'), 900);
+    /* burger od kamaráda (#burger=), nebo odveta na ten váš (#odveta=): otevře se rovnou ve skladbě
+       a nahoře se ukáže, v čem ho trumfujete */
+    const hb = hash.match(/^#(burger|odveta)=(.+)$/);
+    if (hb) {
+      const [bun, ls, nm] = hb[2].split('.');
+      if (!ING[bun] || ING[bun].cat !== 'bun') return;
+      const ids = (ls || '').split('-').filter(id => ING[id] && ING[id].cat !== 'bun').slice(0, MAX);
+      st.bun = bun; st.name = clean(nm); setTab(1, true);
+      ids.forEach(id => addLayer(id, true));
+      const odveta = hb[1] === 'odveta', msg = odveta ? 'Kamarád vám poslal odvetu. Vraťte mu ji.' : 'Tenhle burger vám někdo poslal. Trumfnete ho?';
+      if (ids.length) { st.rival = { name: burgerName(), s: statsOf(bun, ids), o: odveta }; st.name = ''; layout(); }
+      /* s výzvou se odskočí rovnou na ni, ať je pod ní vidět i burger */
+      hint(msg); arrive(st.rival ? $('#duel') : tool, 'start'); setTimeout(() => toast(msg), 900);
       return;
     }
     const m = hash.match(/^#seznam=([mb])\.(.+)$/); if (!m) return;
-    const parts = m[2].split('.');
     try {
       if (m[1] === 'm') {
-        const [id, n] = parts; if (!MEALS.some(x => x.id === id)) return;
+        /* pozvánka: m.jídlo.osob~kdy */
+        const [code, when] = m[2].split('~'), [id, n] = code.split('.'); if (!MEALS.some(x => x.id === id)) return;
         st.osob = Math.min(20, Math.max(1, +n || 4)); $('[data-stepper="osob"]')._paint();
+        st.when = cleanWhen(when);
         setTab(0, true); pickMeal(id, false);
+        if (st.when) { const a = ACC[id]; setTimeout(() => toast(`Zvou vás na ${a.charAt(0).toLowerCase() + a.slice(1)}, ${st.when}. Seznam je tady.`), 900); }
       } else {
+        const parts = m[2].split('.');
         const [n, bun, ls, nm] = parts; if (!ING[bun] || ING[bun].cat !== 'bun') return;
         st.name = clean(nm);
         const [li, pe] = String(n).split('x');

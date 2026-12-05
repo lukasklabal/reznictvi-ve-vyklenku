@@ -1,0 +1,157 @@
+<!doctype html>
+<html lang="cs">
+<head>
+<meta charset="utf-8">
+<!-- Šablona náhledových obrázků do chatu (1200 × 630). Vykresluje ji tools/build_share.py --og
+     přes Chrome bez okna: og.html#burger, og.html#seznam, og.html#pozvanka-svickova … -->
+<base href="../">
+<title>Náhled odkazu</title>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,700..800&family=Inter:wght@500;600;700&family=Caveat:wght@700&display=block" rel="stylesheet">
+<style>
+:root{--ink:#0e0c0b;--bone:#f3eee6;--bone-2:rgba(243,238,230,.66);--bone-3:rgba(243,238,230,.16);--red:#e3101a;--tag:#f6d63a;--paper:#f7f2e8;--paper-ink:#1d1a17;--paper-muted:#6b6258}
+*{box-sizing:border-box;margin:0}
+html,body{width:1200px;height:630px;overflow:hidden;background:var(--ink);color:var(--bone);font-family:Inter,sans-serif;-webkit-font-smoothing:antialiased}
+.og{position:relative;width:1200px;height:630px;overflow:hidden;background:radial-gradient(56% 90% at 80% 44%,rgba(227,16,26,.34),transparent 70%),radial-gradient(50% 60% at 0 100%,rgba(243,238,230,.07),transparent 70%),var(--ink)}
+.og[hidden]{display:none}
+.logo{position:absolute;left:72px;top:60px;height:42px;width:auto}
+.txt{position:absolute;left:72px;top:150px;width:560px}
+.k{font:600 16px/1 Inter,sans-serif;letter-spacing:.24em;text-transform:uppercase;color:var(--bone-2)}
+h1{margin-top:24px;font:800 86px/.94 "Bricolage Grotesque",sans-serif;letter-spacing:-.035em}
+.hand{display:block;margin-top:4px;font:700 116px/.84 Caveat,cursive;letter-spacing:0;color:var(--tag);transform:rotate(-4deg);transform-origin:0 50%}
+.sub{margin-top:30px;max-width:470px;font:500 24px/1.42 Inter,sans-serif;color:var(--bone-2)}
+
+/* burger: trumfy pod textem, burger vpravo */
+#burger .txt{top:132px}
+.trumfy{position:absolute;left:72px;bottom:62px;display:flex;gap:10px}
+.trumfy div{width:132px;padding:14px 16px 15px;border-radius:16px;background:rgba(243,238,230,.06);box-shadow:inset 0 0 0 1.5px var(--bone-3)}
+.trumfy div>span{display:block;font:600 12px/1 Inter,sans-serif;letter-spacing:.16em;text-transform:uppercase;color:var(--bone-2)}
+.trumfy b{display:flex;align-items:center;height:34px;margin-top:10px;font:800 30px/1 "Bricolage Grotesque",sans-serif;white-space:nowrap}
+.trumfy .win{background:rgba(246,214,58,.1);box-shadow:inset 0 0 0 1.5px rgba(246,214,58,.7)}
+.trumfy .win b{color:var(--tag)}
+.heat{display:flex;gap:6px}.heat i{width:24px;height:16px;border-radius:4px;background:var(--bone-3)}.heat i.on{background:var(--red)}
+#bcv{position:absolute;right:0;top:0;width:560px;height:630px}
+.tagname{position:absolute;right:74px;top:84px;padding:10px 20px 12px 34px;border-radius:3px;background:var(--tag);color:#1b1a17;font:700 44px/1 Caveat,cursive;transform:rotate(7deg);box-shadow:0 18px 30px rgba(0,0,0,.4)}
+.tagname::before{content:"";position:absolute;left:12px;top:50%;width:10px;height:10px;margin-top:-5px;border-radius:50%;background:var(--ink)}
+
+/* pozvánka: fotka jídla v oblouku (výklenek) */
+.arch{position:absolute;left:676px;top:58px;width:464px;height:640px;border-radius:232px 232px 0 0;overflow:hidden;box-shadow:0 40px 80px -30px #000}
+.arch img{width:100%;height:100%;object-fit:cover}
+.arch-line{position:absolute;left:662px;top:44px;width:492px;height:660px;border-radius:246px 246px 0 0;box-shadow:inset 0 0 0 1.5px rgba(243,238,230,.28)}
+#pozvanka .og-bg{position:absolute;inset:0;background:radial-gradient(50% 80% at 76% 40%,rgba(227,16,26,.22),transparent 70%)}
+#pozvanka .txt{top:162px}
+#pozvanka .hand{font-size:88px;margin:22px 0 0}
+#pozvanka h1{margin-top:20px;font-size:74px;line-height:.96}
+#pozvanka .sub{margin-top:28px;font-size:22px}
+
+/* seznam: účtenka vpravo */
+.rcw{position:absolute;left:716px;top:66px;transform:rotate(4deg);transform-origin:50% 0;filter:drop-shadow(0 34px 34px rgba(0,0,0,.55))}
+.rc{width:404px;padding:34px 30px 50px;background:var(--paper);color:var(--paper-ink);-webkit-mask:linear-gradient(#000,#000) top/100% calc(100% - 14px) no-repeat,conic-gradient(from -45deg at 50% 100%,#000 90deg,#0000 0) bottom left/28px 14px repeat-x;mask:linear-gradient(#000,#000) top/100% calc(100% - 14px) no-repeat,conic-gradient(from -45deg at 50% 100%,#000 90deg,#0000 0) bottom left/28px 14px repeat-x}
+.rc img{display:block;height:34px;margin:0 auto 18px}
+.rc .rk{text-align:center;font:600 11px/1 Inter,sans-serif;letter-spacing:.24em;text-transform:uppercase;color:var(--paper-muted)}
+.rc .rt{margin:10px 0 2px;text-align:center;font:700 44px/.95 Caveat,cursive;color:var(--red)}
+.rc .rf{text-align:center;font-size:14px;color:var(--paper-muted)}
+.rc hr{border:0;border-top:1.5px dashed rgba(29,26,23,.28);margin:16px 0 12px}
+.rc h4{display:flex;justify-content:space-between;margin:0 -6px 4px;padding:9px 11px;border-radius:5px;background:var(--red);color:#fff;font:800 12.5px/1 Inter,sans-serif;letter-spacing:.14em;text-transform:uppercase}
+.rc h4 span{font-weight:600;letter-spacing:.04em;text-transform:none;opacity:.86}
+.rc h4.else{background:var(--paper-ink);color:var(--paper)}
+.rc li{display:grid;grid-template-columns:18px 1fr auto;gap:10px;align-items:start;padding:7px 0;font:400 14.5px/1.35 Inter,sans-serif;list-style:none}
+.rc li+li{border-top:1px dotted rgba(29,26,23,.24)}
+.rc ul{padding:0}
+.rc li i{width:16px;height:16px;margin-top:1px;border:1.5px solid var(--paper-ink);border-radius:4px}
+.rc li.ok i{background:var(--paper-ink)}
+.rc li.ok span,.rc li.ok b{color:var(--paper-muted);text-decoration:line-through}
+.rc li b{font-weight:600;white-space:nowrap}
+</style>
+</head>
+<body>
+
+<section class="og" id="burger" hidden>
+  <img class="logo" src="img/logo-white.png" alt="">
+  <div class="txt">
+    <p class="k">Plánovač z Výklenku</p>
+    <h1>Trumfneš můj <span class="hand">burger?</span></h1>
+    <p class="sub">Otevři ho, přidej vrstvu a pošli odvetu.</p>
+  </div>
+  <div class="trumfy" id="trumfy"></div>
+  <canvas id="bcv" width="1120" height="1260"></canvas>
+  <p class="tagname" id="bname">Dvojitej</p>
+</section>
+
+<section class="og" id="pozvanka" hidden>
+  <div class="og-bg"></div>
+  <img class="logo" src="img/logo-white.png" alt="">
+  <div class="arch-line"></div>
+  <div class="arch"><img id="dish" src="" alt=""></div>
+  <div class="txt">
+    <p class="k">Pozvánka na jídlo</p>
+    <p class="hand">Zvu vás na</p>
+    <h1 id="dishNm"></h1>
+    <p class="sub">Nákupní seznam je v odkazu.<br>Maso z Řeznictví Ve Výklenku.</p>
+  </div>
+</section>
+
+<section class="og" id="seznam" hidden>
+  <img class="logo" src="img/logo-white.png" alt="">
+  <div class="txt">
+    <p class="k">Plánovač z Výklenku</p>
+    <h1>Nákupní seznam <span class="hand">z Výklenku</span></h1>
+    <p class="sub">Co koupit u nás a co jinde. Odškrtávejte rovnou v telefonu.</p>
+  </div>
+  <!-- skutečný seznam z plánovače: svíčková pro 4 osoby -->
+  <div class="rcw"><div class="rc">
+    <img src="img/logo.png" alt="">
+    <p class="rk">Nákupní seznam</p>
+    <p class="rt">Svíčková na smetaně</p>
+    <p class="rf">pro 4 osoby</p>
+    <hr>
+    <h4>U nás v řeznictví<span>3 položky</span></h4>
+    <ul>
+      <li class="ok"><i></i><span>Hovězí zadní nebo falešná svíčková</span><b>700 g</b></li>
+      <li><i></i><span>Slanina na prošpikování</span><b>80 g</b></li>
+      <li><i></i><span>Nové koření, bobkový list, celý pepř</span><b>dle chuti</b></li>
+    </ul>
+    <hr>
+    <h4 class="else">Jinde<span>5 položek</span></h4>
+    <ul>
+      <li><i></i><span>Kořenová zelenina</span><b>600 g</b></li>
+      <li><i></i><span>Smetana ke šlehání</span><b>300 ml</b></li>
+    </ul>
+  </div></div>
+</section>
+
+<script src="js/burger-art.js"></script>
+<script>
+(async () => {
+  const mode = location.hash.slice(1) || 'burger';
+  const DISH = { svickova: 'Svíčkovou na smetaně', gulas: 'Hovězí guláš', rizek: 'Smažený řízek', steak: 'Steak z roštěné', gril: 'Grilovačku', tatarak: 'Tatarský biftek', kure: 'Pečená kuřecí stehna', licka: 'Hovězí líčka na víně' };
+  if (mode.startsWith('pozvanka-')) {
+    const id = mode.slice(9);
+    document.getElementById('pozvanka').hidden = false;
+    document.getElementById('dish').src = `img/w/jidla/${id}.webp`;
+    document.getElementById('dishNm').textContent = DISH[id];
+    return;
+  }
+  if (mode === 'seznam') { document.getElementById('seznam').hidden = false; return; }
+
+  /* burger: stejné skládání a stejná čísla jako v plánovači */
+  document.getElementById('burger').hidden = false;
+  const A = window.VVArt, bun = 'bs';
+  const L = [['sauce:ok', 0], ['patty', 1], ['cheese:sc', 2], ['bacon', 0], ['patty', 1], ['cheese:sc', 2], ['lettuce', 0], ['tomato', 0], ['sauce:oc', 3]];
+  const keys = ['base:' + bun, ...L.map(l => l[0]), 'top:' + bun], arts = keys.map(A.art);
+  const b = A.art('base:' + bun), t = A.art('top:' + bun);
+  const cm = (b.g + b.t + L.reduce((s, l) => s + A.art(l[0]).t, 0) + t.top - 4) * 11 / 272;
+  const st = { v: cm.toLocaleString('cs-CZ', { minimumFractionDigits: 1, maximumFractionDigits: 1 }) + ' cm', m: L.filter(l => l[1] === 1).length + '×', s: L.filter(l => l[1] === 2).length + '×', p: L.filter(l => l[1] === 3).length };
+  document.getElementById('trumfy').innerHTML = [['Výška', st.v, 1], ['Maso', st.m, 1], ['Sýr', st.s, 0], ['Pálivost', `<span class="heat">${[0, 1, 2].map(j => `<i${j < st.p ? ' class="on"' : ''}></i>`).join('')}</span>`, 0]]
+    .map(([l, v, w]) => `<div${w ? ' class="win"' : ''}><span>${l}</span><b>${v}</b></div>`).join('');
+  const imgs = await Promise.all(arts.map(a => new Promise((res, rej) => { const i = new Image(); i.onload = () => res(i); i.onerror = rej; i.src = a.src; })));
+  const cv = document.getElementById('bcv'), x = cv.getContext('2d'), W = cv.width, H = cv.height;
+  let y = arts[0].g; const bot = arts.map(a => { const v = y - a.b; y += a.t; return v; });
+  const lo = Math.min(...bot), total = y + arts[arts.length - 1].top - lo, k = Math.min(1000 / A.W, 980 / total), baseY = 1160, cx = W / 2 + 10;
+  x.save(); x.translate(cx, baseY - 8 * k); x.scale(1, .16);
+  const g = x.createRadialGradient(0, 0, 0, 0, 0, 180 * k); g.addColorStop(0, 'rgba(0,0,0,.75)'); g.addColorStop(1, 'rgba(0,0,0,0)'); x.fillStyle = g; x.fillRect(-210 * k, -210 * k, 420 * k, 420 * k); x.restore();
+  x.imageSmoothingQuality = 'high';
+  arts.forEach((a, i) => x.drawImage(imgs[i], cx - A.CX * k, baseY - (bot[i] - lo + a.H) * k, A.W * k, a.H * k));
+})();
+</script>
+</body>
+</html>

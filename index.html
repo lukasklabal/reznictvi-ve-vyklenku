@@ -4,24 +4,39 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Řeznictví Ve Výklenku · maso a uzeniny na Milady Horákové, Praha 7</title>
-<meta name="description" content="Řeznictví Ve Výklenku na Milady Horákové v Praze 7. Maso z českých chovů, uzeniny z pěti zemí a nákupní seznam na míru vašemu jídlu.">
+<meta name="description" content="Tradiční řeznictví na Milady Horákové v Praze 7. Chlazené maso z českých chovů, uzeniny z půlky Evropy a plánovač, který vám spočítá nákup na svíčkovou i burger.">
 <!-- Náhled pro klienta: vyhledávače web neindexují. Před ostrým spuštěním tento řádek smazat. -->
 <meta name="robots" content="noindex, nofollow">
 <meta name="theme-color" content="#0e0c0b">
 <script>try{var t=localStorage.getItem("vv:theme");if(t==="light")document.documentElement.dataset.theme=t}catch(e){}</script>
+<!-- Náhled odkazu pro WhatsApp, Messenger a sociální sítě. Adresy musí být celé:
+     při přechodu na doménu klienta nahradit https://lukasklabal.github.io/reznictvi-ve-vyklenku/
+     tady (og:url, og:image, JSON-LD) i v SITE v tools/build_share.py a skript spustit znovu
+     (přegeneruje stránky burger/, pozvanka/, seznam/ pro sdílené odkazy). -->
 <meta property="og:type" content="website">
-<meta property="og:title" content="Řeznictví Ve Výklenku · Praha 7">
-<meta property="og:description" content="Maso z českých chovů a uzeniny z pěti zemí. Milady Horákové 689/6, Praha 7.">
-<meta property="og:image" content="share.jpg">
+<meta property="og:site_name" content="Řeznictví Ve Výklenku">
+<meta property="og:url" content="https://lukasklabal.github.io/reznictvi-ve-vyklenku/">
+<meta property="og:title" content="Řeznictví Ve Výklenku · maso, jak má být">
+<meta property="og:description" content="Tradiční řeznictví na Milady Horákové v Praze 7. Poskládejte si burger, nebo si nechte spočítat nákup na svíčkovou.">
+<meta property="og:image" content="https://lukasklabal.github.io/reznictvi-ve-vyklenku/share.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Pult Řeznictví Ve Výklenku plný masa a uzenin">
 <meta property="og:locale" content="cs_CZ">
+<meta name="twitter:card" content="summary_large_image">
 <!-- <link rel="canonical" href="https://[doména klienta]/"> -->
-<link rel="icon" href="img/favicon.png">
-<script type="application/ld+json">{"@context":"https://schema.org","@type":"ButcherShop","name":"Řeznictví Ve Výklenku","image":"share.jpg","address":{"@type":"PostalAddress","streetAddress":"Milady Horákové 689/6","addressLocality":"Praha 7","postalCode":"170 00","addressCountry":"CZ"},"geo":{"@type":"GeoCoordinates","latitude":50.0991935,"longitude":14.432526},"telephone":["+420603311849","+420734770165"],"email":"masoano@centrum.cz","openingHoursSpecification":[{"@type":"OpeningHoursSpecification","dayOfWeek":["Monday","Tuesday","Wednesday","Thursday","Friday"],"opens":"07:00","closes":"18:30"},{"@type":"OpeningHoursSpecification","dayOfWeek":"Saturday","opens":"08:00","closes":"12:00"}]}</script>
+<link rel="icon" href="img/ikony/byk.svg" type="image/svg+xml">
+<link rel="icon" href="img/ikony/favicon-64.png" type="image/png" sizes="64x64">
+<link rel="apple-touch-icon" href="img/ikony/apple-touch-icon.png">
+<link rel="manifest" href="manifest.webmanifest">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"ButcherShop","name":"Řeznictví Ve Výklenku","url":"https://lukasklabal.github.io/reznictvi-ve-vyklenku/","image":"https://lukasklabal.github.io/reznictvi-ve-vyklenku/share.jpg","slogan":"Maso, jak má být.","address":{"@type":"PostalAddress","streetAddress":"Milady Horákové 689/6","addressLocality":"Praha 7","postalCode":"170 00","addressCountry":"CZ"},"geo":{"@type":"GeoCoordinates","latitude":50.0991935,"longitude":14.432526},"telephone":["+420603311849","+420734770165"],"email":"masoano@centrum.cz","openingHoursSpecification":[{"@type":"OpeningHoursSpecification","dayOfWeek":["Monday","Tuesday","Wednesday","Thursday","Friday"],"opens":"07:00","closes":"18:30"},{"@type":"OpeningHoursSpecification","dayOfWeek":"Saturday","opens":"08:00","closes":"12:00"}]}</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,300..800&family=Inter:wght@400..700&family=Caveat:wght@600;700&display=swap" rel="stylesheet">
-<link rel="preload" as="image" href="img/w/pult-hero.webp" imagesrcset="img/w/pult-hero-1280.webp 1280w, img/w/pult-hero.webp 1920w" imagesizes="100vw">
-<link rel="stylesheet" href="css/site.css?v=38">
+<!-- úvodní fotka: telefon dostane svůj výřez, ostatní větší verzi (media musí sedět s <source> v hero) -->
+<link rel="preload" as="image" href="img/w/pult-hero-phone.webp" media="(max-width: 700px)" fetchpriority="high">
+<link rel="preload" as="image" href="img/w/pult-hero.webp" imagesrcset="img/w/pult-hero-1280.webp 1280w, img/w/pult-hero.webp 1920w" imagesizes="100vw" media="(min-width: 701px)" fetchpriority="high">
+<link rel="stylesheet" href="css/site.css?v=45">
 </head>
 <body>
 <a class="skip" href="#obsah">Přeskočit na obsah</a>
@@ -79,12 +94,12 @@
       </div>
       <div class="hero__seal seal" aria-hidden="true">
         <svg viewBox="0 0 120 120"><defs><path id="sealp" d="M60 60 m-48 0 a48 48 0 1 1 96 0 a48 48 0 1 1 -96 0"/></defs><text><textPath href="#sealp" textLength="298">Milady Horákové 689/6 · Praha 7 ·</textPath></text></svg>
-        <div class="seal__mid"><img src="img/favicon.png" alt="" width="40" height="40"></div>
+        <div class="seal__mid"><img src="img/ikony/byk.svg" alt="" width="40" height="40"></div>
       </div>
       <div class="hero__end" id="heroEnd">
         <div>
           <h2>Maso, jak <em>má být.</em></h2>
-          <p>Maso z českých chovů a uzeniny z pěti zemí. Na Milady Horákové v Praze 7.</p>
+          <p>Maso z českých chovů a uzeniny z půlky Evropy. Na Milady Horákové v Praze 7.</p>
         </div>
         <a class="btn" href="#kontakt" data-magnet>Kudy k nám <svg viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M4 10h12m-5-5 5 5-5 5" stroke="currentColor" stroke-width="1.6"/></svg></a>
       </div>
@@ -96,11 +111,18 @@
     </div>
   </section>
 
-  <!-- 2 · Výrok, který se rozsvěcuje slovo po slovu -->
+  <!-- 2 · Výrok, který se rozsvěcuje slovo po slovu, a razítko s hodnocením.
+       „Nejlepší na Sedmičce“ je heslo z dosavadního webu řeznictví. Čísla 4,7 a 176 jsou stav z 4. 12. 2026. -->
   <section class="say" aria-label="O řeznictví">
-    <div class="wrap">
-      <p class="eyebrow rv">Ve Výklenku</p>
-      <p id="say">Chlazené maso od <span data-r>českých chovatelů</span> pod stálou veterinární kontrolou. Uzeniny od vyhlášených výrobců. A&nbsp;řezníci, kteří poradí s&nbsp;výběrem i&nbsp;přípravou a&nbsp;maso vám <span data-r>nakrájí na&nbsp;steaky.</span></p>
+    <div class="wrap say__grid">
+      <div>
+        <p class="eyebrow rv">Nejlepší na Sedmičce</p>
+        <p id="say">Tradiční české řeznictví. Chlazené maso od <span data-r>českých chovatelů</span>, uzeniny od vyhlášených výrobců a&nbsp;za pultem profesionálové, kteří vám <span data-r>rádi poradí.</span></p>
+      </div>
+      <a class="score rv" href="https://maps.google.com/?cid=2106362466852499603" target="_blank" rel="noopener" aria-label="Na Googlu 4,7 z 5 hvězd od 176 zákazníků. Otevře hodnocení v Mapách Google." data-cur="Číst">
+        <svg viewBox="0 0 200 200" aria-hidden="true"><defs><path id="scorep" d="M100 100 m-84 0 a84 84 0 1 1 168 0 a84 84 0 1 1 -168 0"/></defs><text><textPath href="#scorep" textLength="522">Hodnocení na Googlu · 176 zákazníků ·</textPath></text></svg>
+        <span class="score__mid" aria-hidden="true"><b>4,7</b><i>★★★★★</i></span>
+      </a>
     </div>
   </section>
 
@@ -112,7 +134,7 @@
           <p class="eyebrow rv"><b>01</b> Z českých chovů</p>
           <h2 id="maso-h" class="split"><span class="ln"><span>Maso</span></span> <span class="ln"><span>z pultu.</span></span></h2>
         </div>
-        <p class="lead rv">Chlazené, od českých chovatelů pod stálou veterinární kontrolou. Na konkrétní kus se ptejte u&nbsp;pultu nebo po telefonu.</p>
+        <p class="lead rv">Vyberte druh masa a&nbsp;uvidíte, co z&nbsp;něj uvařit. Na konkrétní kus se zeptejte u&nbsp;pultu nebo po telefonu.</p>
       </div>
       <div class="meat__grid">
         <div>
@@ -157,14 +179,15 @@
     <div class="wrap deli__grid">
       <div>
         <p class="eyebrow rv"><b>02</b> Uzeniny a lahůdky</p>
-        <h2 id="uz-h" class="split"><span class="ln"><span>Uzeniny</span></span> <span class="ln"><span>z pěti zemí.</span></span></h2>
-        <p class="lead rv">Od vyhlášených výrobců. U&nbsp;pultu vám nakrájíme tolik, kolik chcete.</p>
+        <h2 id="uz-h" class="split"><span class="ln"><span>Uzeniny</span></span> <span class="ln"><span>z půlky Evropy.</span></span></h2>
+        <p class="lead rv">Od vyhlášených výrobců z&nbsp;Česka i&nbsp;ze zahraničí. U&nbsp;pultu vám nakrájíme tolik, kolik chcete.</p>
         <ul class="tags" id="tags">
           <li class="tag" style="--r:-3deg">Z Česka</li>
-          <li class="tag" style="--r:2deg">Z Německa a Rakouska</li>
-          <li class="tag" style="--r:-1.5deg">Z Itálie</li>
-          <li class="tag" style="--r:3deg">Ze Španělska</li>
-          <li class="tag" style="--r:-2.5deg">Z Maďarska</li>
+          <li class="tag" style="--r:2deg">Z Německa</li>
+          <li class="tag" style="--r:-1.5deg">Z Rakouska</li>
+          <li class="tag" style="--r:3deg">Z Itálie</li>
+          <li class="tag" style="--r:-2.5deg">Ze Španělska</li>
+          <li class="tag" style="--r:1.5deg">Z Maďarska</li>
         </ul>
       </div>
       <div class="arch wipe"><img src="img/w/m-uzeniny.webp" srcset="img/w/m-uzeniny-600.webp 600w, img/w/m-uzeniny.webp 1100w" sizes="(max-width: 760px) 100vw, 40vw" alt="Nakrájený salám na tmavém prkně s chilli a rozmarýnem" loading="lazy"></div>
@@ -243,6 +266,19 @@
 
             <!-- B · burger -->
             <div class="panel" id="panel-burger" role="tabpanel" aria-labelledby="tab-burger" hidden>
+              <!-- výzva: ukáže se, když burger přijde v odkazu od kamaráda -->
+              <div class="duel" id="duel" hidden>
+                <div class="duel__in">
+                  <div class="duel__head">
+                    <p class="duel__k" id="duelK">Výzva</p>
+                    <p class="duel__t">Trumfněte burger <b id="duelName"></b></p>
+                  </div>
+                  <p class="duel__score" id="duelScore" aria-live="polite"></p>
+                  <ul class="duel__stats" id="duelStats" aria-label="Váš burger proti soupeři"></ul>
+                  <button class="btn btn--sm duel__go" type="button" id="duelGo">Poslat odvetu <svg viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M4 10h12m-5-5 5 5-5 5" stroke="currentColor" stroke-width="1.6"/></svg></button>
+                </div>
+                <button class="duel__x" type="button" id="duelX" aria-label="Zrušit výzvu">×</button>
+              </div>
               <div class="ptabs" id="ptabs" role="tablist" aria-label="Kroky skladby burgeru"></div>
               <div class="bb">
                 <div class="pal" id="pal"></div>
@@ -260,7 +296,7 @@
                   <div class="stage__btns">
                     <button class="mini" type="button" id="bRandom" aria-label="Zamíchat náhodný burger"><svg viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M3 6h3l7 8h4m0 0-2.2-2.2M17 14l-2.2 2.2M3 14h3l1.7-2M11.3 8 13 6h4m0 0-2.2-2.2M17 6l-2.2 2.2" stroke="currentColor" stroke-width="1.5"/></svg><span>Zamíchat</span></button>
                     <button class="mini" type="button" id="bClear" aria-label="Vyprázdnit burger"><svg viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M5 6h10m-8 0V4.5h6V6m-7 0 .6 9.5h6.8L14 6" stroke="currentColor" stroke-width="1.5"/></svg><span>Vyprázdnit</span></button>
-                    <button class="mini mini--hot" type="button" id="bShare"><svg viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M10 13V3m0 0L6.5 6.5M10 3l3.5 3.5M4 11v5h12v-5" stroke="currentColor" stroke-width="1.6"/></svg><span>Sdílet</span></button>
+                    <button class="mini mini--hot" type="button" id="bShare" aria-label="Vyzvat kamaráda: poslat burger"><svg viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M10 13V3m0 0L6.5 6.5M10 3l3.5 3.5M4 11v5h12v-5" stroke="currentColor" stroke-width="1.6"/></svg><span>Vyzvat</span></button>
                     <button class="btn btn--sm stage__go" type="button" id="bDoneM">Hotovo <svg viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M4 10h12m-5-5 5 5-5 5" stroke="currentColor" stroke-width="1.6"/></svg></button>
                   </div>
                 </div>
@@ -274,6 +310,7 @@
               <button class="btn btn--sm" type="button" id="rShare">Sdílet <svg viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M10 13V3m0 0L6.5 6.5M10 3l3.5 3.5M4 11v5h12v-5" stroke="currentColor" stroke-width="1.6"/></svg></button>
               <button class="mini" type="button" id="rImg">Obrázek</button>
               <button class="mini" type="button" id="rCopy">Kopírovat</button>
+              <button class="mini" type="button" id="rPrint">Tisk</button>
             </div>
             <div class="till__slot" aria-hidden="true"></div>
             <div class="till__feed" id="feed">
@@ -305,11 +342,11 @@
     </div>
   </section>
 
-  <!-- 6 · Pás s fotkou a heslem -->
-  <section class="cine" id="cine" aria-label="Maso, jak má být">
+  <!-- 6 · Pás s fotkou a heslem z dosavadního webu („Servis aneb nic není problém!“) -->
+  <section class="cine" id="cine" aria-label="Servis aneb nic není problém">
     <div class="cine__stick">
       <img src="img/w/reznik.webp" srcset="img/w/reznik-1000.webp 1000w, img/w/reznik.webp 2000w" sizes="100vw" alt="Řezník v zástěře krájí hovězí maso s kostí" loading="lazy" id="cineImg">
-      <h2><span data-cine="-1">Maso, jak</span> <span data-cine="1"><em>má být.</em></span></h2>
+      <h2><span class="cine__k" data-cine="0">Servis aneb</span> <span data-cine="-1">Nic není</span> <span data-cine="1"><em>problém.</em></span></h2>
     </div>
   </section>
 
@@ -352,7 +389,7 @@
           <p class="who__nm" id="whoNm"><span>Pavel Novák</span></p>
           <p class="who__role" id="whoRole">majitel a zakladatel</p>
         </div>
-        <p class="lead rv">Řezníci poradí s&nbsp;výběrem i&nbsp;přípravou a&nbsp;maso nakrájí na&nbsp;steaky.</p>
+        <p class="lead rv">Řeknou vám, který kus na co. Maso nakrájí na&nbsp;steaky nebo naloží na&nbsp;gril. A&nbsp;nebojte se zeptat na&nbsp;cokoliv.</p>
         <a class="starlink rv" href="https://search.google.com/local/writereview?placeid=ChIJFcjcNcaUC0cRk3D17IBNOx0" target="_blank" rel="noopener"><span>Poradili vám dobře? Dejte jim hvězdičky</span><span class="gstar" aria-hidden="true">★★★★★</span></a>
       </div>
       <div class="stamps rv" id="stamps">
@@ -391,11 +428,38 @@
     <div class="band__row" id="band"><span>Milady Horákové 689/6<i>✦</i>Praha 7<i>✦</i>Po–pá 7:00–18:30<i>✦</i>So 8:00–12:00<i>✦</i></span><span>Milady Horákové 689/6<i>✦</i>Praha 7<i>✦</i>Po–pá 7:00–18:30<i>✦</i>So 8:00–12:00<i>✦</i></span></div>
   </div>
 
-  <!-- 10 · Kontakt -->
+  <!-- 10 · Kontakt: mapa okolí (vlastní kresba z dat OpenStreetMap, tools/build_map.py) a údaje.
+       Pěší trasa z metra je spočítaná z OSM: od vchodu E3 stanice Vltavská 476 m, tedy asi 6 minut. -->
   <section class="visit" id="kontakt" aria-labelledby="k-h">
     <div class="wrap">
-      <p class="eyebrow rv"><b>06</b> Kontakt</p>
-      <h2 id="k-h" class="split"><span class="ln"><span>Přijďte</span></span> <span class="ln"><span>k pultu.</span></span></h2>
+      <div class="sec-head">
+        <div>
+          <p class="eyebrow rv"><b>06</b> Kontakt</p>
+          <h2 id="k-h" class="split"><span class="ln"><span>Přijďte</span></span> <span class="ln"><span>k pultu.</span></span></h2>
+        </div>
+        <p class="lead rv">Pár kroků od Strossmayerova náměstí. Tramvaj vám zastaví skoro u&nbsp;dveří.</p>
+      </div>
+      <div class="visit__map rv">
+        <div class="map" id="map">
+          <div class="map__geo" id="mapGeo" aria-hidden="true"></div>
+          <div class="map__pins" aria-hidden="true">
+            <span class="map__lbl" data-x="-105" data-y="-8" style="--r:13.7deg">Milady Horákové</span>
+            <span class="map__lbl" data-x="61" data-y="-112" style="--r:-90deg">Dukelských hrdinů</span>
+            <span class="map__lbl map__lbl--poi" data-x="184" data-y="51" style="--r:0deg">kostel sv.&nbsp;Antonína</span>
+            <span class="map__poi map__poi--tram" data-x="53" data-y="32"><i><svg viewBox="0 0 20 20" fill="none"><path d="M7 2.5h6M10 2.5V5M6 5h8a2 2 0 0 1 2 2v6.5a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2ZM4 10.5h12M7.5 15.5 6 18M12.5 15.5 14 18" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></i><b>Strossmayerovo nám.</b></span>
+            <span class="map__poi map__poi--metro" data-x="405" data-y="16" data-edge><i>M</i><em>6 min</em><b>Vltavská</b></span>
+            <span class="map__shop" data-x="0" data-y="0"><i><img src="img/ikony/byk.svg" alt="" width="40" height="40"></i><b>Ve Výklenku</b></span>
+          </div>
+          <p class="map__osm">Mapa © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">přispěvatelé OpenStreetMap</a></p>
+        </div>
+        <div class="way">
+          <p class="way__k">Jak k nám</p>
+          <ul class="way__list">
+            <li><i class="way__i way__i--tram" aria-hidden="true"><svg viewBox="0 0 20 20" fill="none"><path d="M7 2.5h6M10 2.5V5M6 5h8a2 2 0 0 1 2 2v6.5a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2ZM4 10.5h12M7.5 15.5 6 18M12.5 15.5 14 18" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></i><span>Tramvají na <b>Strossmayerovo náměstí</b></span><em>1 min pěšky</em></li>
+            <li><i class="way__i way__i--metro" aria-hidden="true">M</i><span>Metrem C na <b>Vltavskou</b></span><em>6 min pěšky</em></li>
+          </ul>
+        </div>
+      </div>
       <div class="visit__grid rv">
         <div>
           <h3>Prodejna</h3>
@@ -465,8 +529,8 @@
 </dialog>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
-<script src="js/site.js?v=38" defer></script>
-<script src="js/burger-art.js?v=38" defer></script>
-<script src="js/skladba.js?v=38" defer></script>
+<script src="js/site.js?v=45" defer></script>
+<script src="js/burger-art.js?v=45" defer></script>
+<script src="js/skladba.js?v=45" defer></script>
 </body>
 </html>

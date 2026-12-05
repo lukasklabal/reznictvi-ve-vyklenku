@@ -3,10 +3,14 @@
 .taste-skill/
 shots/
 zdroj/
+.playwright-mcp/
 
-# originály fotek (web používá jen img/w/*.webp, logo a favicon)
+# originály fotek (web používá jen img/w/*.webp, logo, ikony a mapu)
 img/*
 !img/w/
+!img/ikony/
+!img/og/
+!img/mapa.svg
 !img/logo.png
 !img/favicon.png
 !img/logo-white.png
