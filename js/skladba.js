@@ -185,6 +185,7 @@
     rBack.hidden = !isB;
     const step = st.tab < 0 ? 0 : st.receipt ? 2 : 1;
     flow.forEach((li, k) => { li.classList.toggle('on', k === step); li.classList.toggle('done', k < step); });
+    paintStub();
   }
   const esc = s => s.replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
   const checkedOf = code => { try { return JSON.parse(localStorage.getItem('vv:' + code)) || []; } catch (e) { return []; } };
@@ -337,7 +338,7 @@
   dishesEl.innerHTML = MEALS.map(m => `<button class="dish" type="button" data-id="${m.id}" aria-pressed="false"><span class="dish__pic"><img src="img/w/jidla/${m.id}.webp" alt="" width="800" height="600" loading="lazy"></span><span class="dish__meat">${m.meat}</span><span class="dish__ok" aria-hidden="true">✓</span><span class="dish__txt"><span class="dish__nm">${m.nm}</span><span class="dish__sub">${m.sub}</span></span></button>`).join('');
   function pickMeal(id, print) {
     st.meal = id;
-    dishesEl.classList.add('picked'); $('#mShare').hidden = false;
+    dishesEl.classList.add('picked'); $('#peopleActs').hidden = false;
     $('#peoplePic').innerHTML = `<img src="img/w/jidla/${id}.webp" alt="">`;
     $('#peopleNm').textContent = MEALS.find(x => x.id === id).nm;
     $$('.dish', dishesEl).forEach(b => b.setAttribute('aria-pressed', b.dataset.id === id));
@@ -480,6 +481,15 @@
     return el;
   };
   let baseEl, topEl; const pick = document.createElement('span'); pick.className = 'pick'; pick.setAttribute('aria-hidden', 'true');
+  /* vlaječka s logem: špejle se zapíchne do vršku housky, část pod povrchem se ořízne */
+  pick.innerHTML = '<span class="pick__cut"><span class="pick__in"><i class="pick__stick"></i><span class="pick__flag"><img src="img/w/logo-vlajka.webp" alt="" width="720" height="80" decoding="async"></span></span></span><i class="pick__hole"></i>';
+  function placePick() {
+    /* bod vpichu: horní obrys housky kousek vpravo od středu (obrys je v souřadnicích vrstvy, ta je o 20 px vlevo) */
+    const a = topEl._art, X = 214, pts = [...a.hit.matchAll(/L?(-?\d+(?:\.\d+)?) (-?\d+(?:\.\d+)?)/g)].map(m => [+m[1], +m[2]]).filter(q => q[1] < 0);
+    const near = pts.reduce((b, q) => Math.abs(q[0] - X) < Math.abs(b[0] - X) ? q : b, pts[0] || [X, -80]);
+    pick.style.left = (X - 20) + 'px';
+    pick.style.bottom = (parseFloat(topEl.style.bottom) + a.b - near[1] - 7) + 'px';
+  }
   function setBun(id, animate) {
     st.bun = id;
     const nb = mk('fixed', 'base:' + id), nt = mk('fixed', 'top:' + id);
@@ -560,8 +570,8 @@
     topEl.style.bottom = (y - topEl._art.b) + 'px'; topEl.style.zIndex = 40;
     const total = y + topEl._art.top - 4;
     burgerEl.style.height = total + 'px';
-    /* nad burgerem zůstává místo, kam se může odklopit houska */
-    const s = Math.min(1.3, (view.clientHeight - 30) / (total + 26), (view.clientWidth - 10) / 318);
+    /* nad burgerem zůstává místo, kam se může odklopit houska a kam se zapíchne vlaječka */
+    const s = Math.min(1.3, (view.clientHeight - 30) / (total + 80), (view.clientWidth - 10) / 318);
     fitS = s; fitTotal = total;
     burgerEl.style.setProperty('--bs', s.toFixed(4));
     hEl.innerHTML = (total * 11 / 272).toLocaleString('cs-CZ', { maximumFractionDigits: 1, minimumFractionDigits: 1 }) + '<small> cm</small>';
@@ -594,7 +604,7 @@
     const nm = burgerName();
     $('#draftName').textContent = nm;
     if (nm !== lastName) { lastName = nm; nameEl.textContent = nm; if (!reduce) nameEl.animate([{ transform: 'rotate(-3deg) scale(.7)', opacity: 0 }, { transform: 'rotate(-3deg) scale(1)', opacity: 1 }], { duration: 420, easing: 'cubic-bezier(.34,1.56,.64,1)' }); }
-    paintDuel();
+    paintDuel(); paintStub();
     burgerEl.classList.remove('done');
     if (st.receipt && st.receipt.code[0] === 'b' && st.receipt.code !== burgerCode()) clearReceipt();
   }
@@ -705,6 +715,7 @@
   function done(btn) {
     if (!st.layers.length) { hint('Přidejte aspoň jednu vrstvu.'); btn.animate([{ transform: 'translateX(-6px)' }, { transform: 'translateX(6px)' }, { transform: 'translateX(0)' }], { duration: 260 }); return; }
     if (!pick.isConnected) burgerEl.append(pick);
+    placePick();
     burgerEl.classList.remove('done', 'squash'); void burgerEl.offsetWidth; burgerEl.classList.add('done');
     hint('Hotovo. Seznam vyjíždí.');
     setTimeout(() => {
@@ -896,6 +907,335 @@
   $('#duelGo').addEventListener('click', () => openShare('b'));
   $('#duelX').addEventListener('click', () => { st.rival = null; paintDuel(); hint('Výzva je pryč. Skládejte, jak chcete.'); });
 
+  /* ==========================================================================
+     Recepty: okno s postupem, porcemi, minutkami a vařením krok za krokem.
+     Texty receptů jsou v js/recepty.js, recept na burger se skládá z vrstev.
+     ========================================================================== */
+  const REC = window.VVRecipes || {};
+  const RU = { ks: ['ks', 'ks', 'ks', 'ks'], str: ['stroužek', 'stroužky', 'stroužků', 'stroužku'], kra: ['krajíc', 'krajíce', 'krajíců', 'krajíce'], lz: ['lžíce', 'lžíce', 'lžic', 'lžíce'], lzc: ['lžička', 'lžičky', 'lžiček', 'lžičky'], kul: ['kulička', 'kuličky', 'kuliček', 'kuličky'], sn: ['snítka', 'snítky', 'snítek', 'snítky'], list: ['list', 'listy', 'listů', 'listu'] };
+  /* kuchyňské míry na půlky (½ lžičky), od tří kusů celá čísla; gramy a mililitry jako na seznamu */
+  function fmtR(q, u, n) {
+    if (typeof q === 'string') return q;
+    if (u === 'g' || u === 'ml') return fmtQ(q * n, u);
+    const t = q * n, v = t >= 3 ? Math.round(t) : Math.max(.5, Math.round(t * 2) / 2), w = Math.floor(v), half = v - w >= .5;
+    return (w || '') + (half ? '½' : '') + ' ' + (half ? RU[u][3] : pl(w, RU[u]));
+  }
+  const dur = m => m < 60 ? m + ' min' : Math.floor(m / 60) + ' h' + (m % 60 ? ' ' + m % 60 + ' min' : '');
+  const LEVEL = ['', 'Snadné', 'Středně náročné', 'Náročnější'];
+  const P_KR = ['krok', 'kroky', 'kroků'];
+  const cap1 = s => s.charAt(0).toUpperCase() + s.slice(1);
+  const IC = {
+    clock: '<svg viewBox="0 0 20 20" fill="none" aria-hidden="true"><circle cx="10" cy="11" r="6.3" stroke="currentColor" stroke-width="1.6"/><path d="M10 7.6V11l2.3 1.5M8 2.6h4" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>',
+    temp: '<svg viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M8 11.4V4.5a2 2 0 1 1 4 0v6.9a3.6 3.6 0 1 1-4 0Z" stroke="currentColor" stroke-width="1.5"/><path d="M10 9v5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>',
+    ok: '<svg viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="m4.5 10.5 3.5 3.5 7.5-8" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>'
+  };
+
+  function mealRecipe(id, n) {
+    const m = MEALS.find(x => x.id === id), r = REC[id]; if (!m || !r) return null;
+    const shop = [], other = [];
+    r.ing.forEach(([nm, q, u, w]) => (w === 'e' ? other : shop).push({ n: nm, q: fmtR(q, u, n), ask: w === 'a' }));
+    return { kind: 'm', id, no: MEALS.indexOf(m) + 1, title: m.nm, sub: m.sub, tag: m.meat, lead: r.lead, total: r.total, work: r.work, level: r.level, n, forTxt: `pro ${n} ${pl(n, P.os)}`, shop, other, steps: r.steps, tip: r.tip, photo: `img/w/jidla/${id}-l.webp` };
+  }
+
+  /* burger: postup jen z toho, co v něm opravdu je, a skládání přesně podle vrstev */
+  function burgerRecipe() {
+    const ids = st.layers.map(l => l.id), has = id => ids.includes(id), L = ids.length;
+    const list = burgerList(), s = myStats(), lidi = st.burgeru, n = lidi * st.per, cheese = ids.some(i => ING[i].cat === 'syr');
+    const steps = [];
+    if (has('ph') || has('pk')) steps.push({ h: 'Maso z lednice', p: 'Maso vyndejte z lednice 20 minut předem. Studené se peče nerovnoměrně: zvenku se připálí a uvnitř zůstane studené.', min: 20 });
+    const veg = [];
+    if (has('zs')) veg.push('salát omyjte a pořádně osušte');
+    if (has('zr')) veg.push('rajče nakrájejte na kolečka');
+    if (has('zc')) veg.push('červenou cibuli na tenká kolečka');
+    if (has('zo')) veg.push('okurky na plátky');
+    if (has('za')) veg.push('avokádo na plátky');
+    if (has('zu')) veg.push('rukolu propláchněte a osušte');
+    if (has('zj')) veg.push('jalapeños nechte okapat');
+    if (veg.length) steps.push({ h: 'Nachystejte zeleninu', p: cap1(veg.join(', ')) + '. Všechno mějte připravené u plotny, pak už to půjde ráz na ráz.' });
+    if (has('zk')) steps.push({ h: 'Karamelizovaná cibule', p: 'Cibuli nakrájejte na tenké půlměsíčky a na lžíci másla ji pomalu opékejte na mírném ohni za občasného míchání, až zhnědne a zesládne. Na konci ji osolte.', min: 25 });
+    if (has('us')) steps.push({ h: 'Slanina do křupava', p: 'Plátky slaniny dejte do studené pánve a na středním ohni je opékejte do křupava. Tuk z pánve nevylévejte, opečete na něm maso.', min: 7 });
+    const uz = [];
+    if (has('uc')) uz.push('chorizo opečte na suché pánvi, stačí minuta z každé strany');
+    if (has('uh')) uz.push('šunku jen krátce ohřejte na pánvi');
+    if (has('up')) uz.push('prosciutto nechte syrové, nebo ho za minutu opečte na suché pánvi do křupava');
+    if (uz.length) steps.push({ h: 'Uzeniny', p: cap1(uz.join(', ')) + '.' });
+    if (has('tk')) steps.push({ h: 'Cibulové kroužky', p: 'Kroužky upečte v troubě podle návodu na balení, ať jsou hotové zároveň s masem.' });
+    const melt = ' Minutu před koncem položte na maso sýr, pánev přikryjte pokličkou a nechte ho v páře roztéct.';
+    if (has('ph')) steps.push({ h: 'Burgery na pánev', p: 'Pánev nebo gril rozpalte co nejvíc. Burgery osolte a opepřete z obou stran až těsně před pečením. Pečte je 3 minuty, otočte jen jednou a pečte další 2 až 3 minuty. Nemačkejte je obracečkou, vymáčkli byste z nich šťávu. Propečený burger má uvnitř 70 °C.' + (cheese ? melt : ''), min: 3 });
+    if (has('pk')) steps.push({ h: 'Plátky krkovičky', p: 'Krkovičku lehce naklepejte na centimetr, osolte a opepřete. Na rozpálené pánvi ji pečte 3 až 4 minuty z každé strany, propečená je při 63 °C uvnitř.' + (cheese && !has('ph') ? melt : ''), min: 4 });
+    if (has('tv')) steps.push({ h: 'Volské oko', p: 'Na másle usmažte vejce na mírném ohni, aby bílek ztuhl a žloutek zůstal tekutý.', min: 3 });
+    steps.push({ h: 'Opečte housky', p: (has('ph') || has('pk') ? 'Zatímco maso minutu odpočívá, housky' : 'Housky') + ' rozkrojte a řeznou stranou opečte na pánvi dozlatova. Opečená houska nenasákne šťávou a nerozmočí se.', min: 1 });
+    const stack = [{ nm: 'Spodek housky', c: ING[st.bun].c }, ...ids.map(id => ({ nm: ING[id].nm, c: ING[id].c })), { nm: 'Vršek housky', c: ING[st.bun].c }];
+    steps.push({ h: 'Složte burger', p: 'Skládejte odspodu nahoru přesně podle plánu. Vršek housky přimáčkněte dlaní a hned podávejte.', stack });
+    const work = 15 + (has('zk') ? 5 : 0) + (has('us') ? 5 : 0) + (has('tv') ? 3 : 0) + (has('pk') ? 5 : 0);
+    return {
+      kind: 'b', id: 'burger', no: MEALS.length + 1, title: burgerName(), sub: 'Recept na váš vlastní burger', tag: 'burger',
+      lead: `${L} ${pl(L, P.vr)}, ${s.m}× maso a výška ${statTxt('v', s.v)}. Postup jsme sestavili přesně podle toho, co jste naskládali.`,
+      total: (has('ph') || has('pk') ? 20 : 0) + 15 + (has('zk') ? 15 : 0), work, level: L >= 9 ? 2 : 1, n,
+      forTxt: `${n} ${pl(n, P.bur)} pro ${lidi} ${pl(lidi, P.os)}`,
+      shop: list.shop, other: [...list.other, { n: 'Máslo na housky a pánev', q: 'trochu', ask: false }], steps,
+      tip: 'Maso solte až těsně před pečením. Sůl z mletého masa vytahuje šťávu, a když leží osolené dlouho, burger je suchý a hutný.'
+    };
+  }
+
+  const rdlg = $('#recipe'), rbox = $('#rcpScroll'), cook = $('#cook');
+  let rc = null, rcHash = '';
+  const recCode = () => rc.kind === 'b' ? burgerCode() : `m.${rc.id}.${st.osob}`;
+  const recUrl = () => rc.kind === 'b' ? SITE + 'recept/burger/#' + burgerCode().slice(2) : SITE + 'recept/' + rc.id + '/#' + st.osob;
+
+  function stackHtml(stack) {
+    return `<ol class="rstack" aria-label="Skládání odspodu nahoru">${stack.map((x, i) => ({ ...x, i })).reverse().map(x => `<li style="--c:${x.c}"><b>${x.i + 1}</b><span>${esc(x.nm)}</span></li>`).join('')}</ol>`;
+  }
+  function ingHtml(r) {
+    const ch = r.checked || new Set();
+    const g = (label, cls, list, off) => list.length ? `<p class="rcp__g${cls}">${label}<span>${list.length} ${pl(list.length, P.pol)}</span></p><ul class="rcp__list">${list.map((it, i) => `<li><label><input type="checkbox" data-k="${off + i}"${ch.has(off + i) ? ' checked' : ''}><span class="bx" aria-hidden="true"></span><span class="nm">${esc(it.n)}${it.ask ? '<sup>*</sup>' : ''}</span><span class="qt">${esc(it.q)}</span></label></li>`).join('')}</ul>` : '';
+    return g('U nás v řeznictví', '', r.shop, 0) + (r.shop.some(i => i.ask) ? '<p class="rcp__note"><sup>*</sup> Podle denní nabídky, zeptejte se u pultu.</p>' : '') + g('Doma a jinde', ' else', r.other, 100);
+  }
+  const timerBtn = (cls, i, s) => `<button class="${cls}" type="button" data-timer="${i}">${IC.clock}<span>${dur(s.min)}</span></button>`;
+  function recipeHtml(r) {
+    const lv = [1, 2, 3].map(k => `<i${k <= r.level ? ' class="on"' : ''}></i>`).join('');
+    const steps = r.steps.map((s, i) => `<li><span class="rcp__no" aria-hidden="true">${String(i + 1).padStart(2, '0')}<em>${IC.ok}</em></span><div><h4>${esc(s.h)}</h4><p>${esc(s.p)}</p>${s.stack ? stackHtml(s.stack) : ''}${s.min || s.t ? `<div class="rcp__chips">${s.min ? timerBtn('rcp__chip rcp__chip--timer', i, s) : ''}${s.t ? `<span class="rcp__chip rcp__chip--temp">${IC.temp}${s.t}</span>` : ''}</div>` : ''}</div></li>`).join('');
+    return `<article class="rcp__doc">
+      <header class="rcp__hero">
+        <div class="rcp__head">
+          <img class="rcp__logo" src="img/logo.png" alt="Řeznictví Ve Výklenku" width="260" height="60">
+          <p class="rcp__k"><b>Recept č. ${String(r.no).padStart(2, '0')}</b><span>z Výklenku</span></p>
+          <h2 class="rcp__t" id="rcpT">${esc(r.title)}</h2>
+          <p class="rcp__sub">${esc(r.sub)}</p>
+          <p class="rcp__lead">${esc(r.lead)}</p>
+        </div>
+        <div class="rcp__arch${r.kind === 'b' ? ' rcp__arch--b' : ''}">
+          <span class="rcp__ring" aria-hidden="true"></span>
+          <div class="rcp__pic">${r.kind === 'm' ? `<img src="${r.photo}" alt="${esc(r.title)}" width="1168" height="880">` : '<canvas id="rcpCv" width="840" height="980" role="img" aria-label="Váš burger"></canvas>'}</div>
+          <p class="rcp__tag" aria-hidden="true">${esc(r.tag)}</p>
+        </div>
+      </header>
+      <dl class="rcp__meta">
+        <div><dt>Celkem</dt><dd>${dur(r.total)}</dd></div>
+        <div><dt>Z toho práce</dt><dd>${dur(r.work)}</dd></div>
+        <div><dt>Náročnost</dt><dd class="rcp__lv"><span aria-hidden="true">${lv}</span>${LEVEL[r.level]}</dd></div>
+        <div class="rcp__por"><dt>${r.kind === 'b' ? 'Pro kolik lidí' : 'Porce'}</dt><dd><button type="button" data-por="-1" aria-label="Ubrat osobu">−</button><output id="rcpN" aria-live="polite">${r.kind === 'b' ? st.burgeru : st.osob}</output><button type="button" data-por="1" aria-label="Přidat osobu">+</button></dd></div>
+      </dl>
+      <div class="rcp__body">
+        <section class="rcp__ing" aria-labelledby="rcpIngH">
+          <h3 class="rcp__h" id="rcpIngH">Suroviny <span class="rcp__for" id="rcpFor">${esc(r.forTxt)}</span></h3>
+          <div id="rcpIng">${ingHtml(r)}</div>
+        </section>
+        <section class="rcp__how" aria-labelledby="rcpHowH">
+          <h3 class="rcp__h" id="rcpHowH">Postup <span class="rcp__for">${r.steps.length} ${pl(r.steps.length, P_KR)}</span></h3>
+          <p class="rcp__how-k">Hotový krok si odklikněte. U kroků s časem stačí ťuknout na minutku.</p>
+          <ol class="rcp__steps">${steps}</ol>
+          ${r.tip ? `<aside class="rcp__tip"><p class="rcp__tip-k">Tip</p><p>${esc(r.tip)}</p></aside>` : ''}
+        </section>
+      </div>
+      <footer class="rcp__foot">
+        <img src="img/logo.png" alt="" width="260" height="60">
+        <p><b>Maso na tenhle recept koupíte u nás.</b> Milady Horákové 689/6, Praha 7 · Po–pá 7:00–18:30 · So 8:00–12:00 · <a href="tel:+420603311849">603 311 849</a></p>
+        <a class="rcp__rate" href="${GOOGLE}" target="_blank" rel="noopener">Chutnalo? Dejte nám hvězdičky na Googlu <span aria-hidden="true">★★★★★</span></a>
+      </footer>
+    </article>`;
+  }
+
+  /* burger nakreslený stejně jako ve scéně */
+  async function drawStack(cvs) {
+    if (!cvs) return;
+    const keys = ['base:' + st.bun, ...st.layers.map(l => ING[l.id].k), 'top:' + st.bun], arts = keys.map(A.art);
+    let bms; try { bms = await Promise.all(keys.map(A.bitmap)); } catch (e) { return; }
+    const W = cvs.width, H = cvs.height, x = cvs.getContext('2d');
+    let y = arts[0].g; const bot = arts.map(a => { const b = y - a.b; y += a.t; return b; });
+    const lo = Math.min(...bot), total = y + arts[arts.length - 1].top - lo, k = Math.min(W * .84 / A.W, H * .74 / total), baseY = H * .88;
+    x.clearRect(0, 0, W, H);
+    x.save(); x.translate(W / 2, baseY - 8 * k); x.scale(1, .15); const g = x.createRadialGradient(0, 0, 0, 0, 0, 176 * k); g.addColorStop(0, 'rgba(0,0,0,.7)'); g.addColorStop(1, 'rgba(0,0,0,0)'); x.fillStyle = g; x.fillRect(-200 * k, -200 * k, 400 * k, 400 * k); x.restore();
+    x.imageSmoothingQuality = 'high';
+    arts.forEach((a, i) => x.drawImage(bms[i], W / 2 - A.CX * k, baseY - (bot[i] - lo + a.H) * k, A.W * k, a.H * k));
+  }
+
+  function openRecipe(kind) {
+    if (kind === 'b' && !st.layers.length) { hint('Nejdřív přidejte aspoň jednu vrstvu.'); return; }
+    const r = kind === 'b' ? burgerRecipe() : mealRecipe(st.meal, st.osob); if (!r) return;
+    if (!rc || rc.kind !== r.kind || rc.id !== r.id) clearTimers();
+    r.checked = new Set(); rc = r;
+    rbox.innerHTML = recipeHtml(r); rbox.scrollTop = 0;
+    $('#rcpBt').innerHTML = `<b>${esc(r.title)}</b><span id="rcpBtFor">${esc(r.forTxt)}</span>`;
+    if (r.kind === 'b') drawStack($('#rcpCv'));
+    closeCook(); paintTimers();
+    if (!rdlg.open) { rcHash = location.hash; rdlg.showModal(); }
+    fitIng();
+    history.replaceState(null, '', '#recept=' + recCode());
+  }
+  /* suroviny drží u horního okraje, jen když se celé vejdou; delší seznam nejdřív dojede ke spodku */
+  function fitIng() {
+    const ing = rbox.querySelector('.rcp__ing'); if (!ing) return;
+    ing.style.top = Math.min(22, rbox.clientHeight - ing.offsetHeight - 22) + 'px';
+  }
+  addEventListener('resize', () => { if (rdlg.open) fitIng(); });
+  rdlg.addEventListener('close', () => { closeCook(); history.replaceState(null, '', rcHash || location.pathname + location.search); paintStub(); });
+  rdlg.addEventListener('click', e => { if (e.target === rdlg) rdlg.close(); });
+  rdlg.addEventListener('cancel', e => { if (!cook.hidden) { e.preventDefault(); closeCook(); } });
+
+  function changePor(d) {
+    const key = rc.kind === 'b' ? 'burgeru' : 'osob', v = Math.min(20, Math.max(1, st[key] + d)); if (v === st[key]) return;
+    st[key] = v; const stp = $(`[data-stepper="${key}"]`); if (stp && stp._paint) stp._paint();
+    if (key === 'osob' && st.meal && st.tab === 0) showReceipt(mealList(st.meal, v), false);
+    if (key === 'burgeru') { paintTot(); if (st.receipt && st.receipt.code[0] === 'b') showReceipt(burgerList(), false); }
+    if (!location.hash.startsWith('#recept=')) rcHash = location.hash;
+    const r = rc.kind === 'b' ? burgerRecipe() : mealRecipe(rc.id, v); r.checked = rc.checked; rc = r;
+    $('#rcpN').textContent = v; $('#rcpFor').textContent = r.forTxt; $('#rcpBtFor').textContent = r.forTxt;
+    $('#rcpIng').innerHTML = ingHtml(r); fitIng();
+    const o = $('#rcpN'); o.classList.remove('bump'); void o.offsetWidth; o.classList.add('bump');
+    history.replaceState(null, '', '#recept=' + recCode());
+  }
+  rbox.addEventListener('click', e => {
+    const p = e.target.closest('[data-por]'); if (p) { changePor(+p.dataset.por); return; }
+    const li = e.target.closest('.rcp__steps > li');
+    if (li && !e.target.closest('a,button')) li.classList.toggle('done');
+  });
+  rbox.addEventListener('change', e => {
+    const k = e.target.dataset && e.target.dataset.k; if (k == null || !rc) return;
+    if (e.target.checked) rc.checked.add(+k); else rc.checked.delete(+k);
+  });
+
+  /* ---------- minutky ---------- */
+  const timers = new Map(); let tick = 0, actx = null;
+  const mmss = s => { const h = Math.floor(s / 3600), m = Math.floor(s % 3600 / 60), x = s % 60; return (h ? h + ':' + String(m).padStart(2, '0') : m) + ':' + String(x).padStart(2, '0'); };
+  function clearTimers() { timers.clear(); clearInterval(tick); tick = 0; }
+  function paintTimers() {
+    $$('[data-timer]', rdlg).forEach(b => {
+      const i = +b.dataset.timer, t = timers.get(i), s = rc && rc.steps[i]; if (!s) return;
+      const left = t ? Math.max(0, Math.ceil((t.end - Date.now()) / 1000)) : 0;
+      b.classList.toggle('run', !!t && !t.done); b.classList.toggle('ring', !!t && !!t.done);
+      $('span', b).textContent = !t ? dur(s.min) : t.done ? 'Čas!' : mmss(left);
+      b.setAttribute('aria-label', !t ? `Spustit minutku na ${dur(s.min)}` : t.done ? 'Minutka doběhla. Kliknutím ji zrušíte.' : `Minutka běží, zbývá ${mmss(left)}. Kliknutím ji zastavíte.`);
+    });
+  }
+  function beep() {
+    if (!actx) return;
+    try {
+      const t0 = actx.currentTime;
+      [0, .3, .6].forEach(d => { const o = actx.createOscillator(), g = actx.createGain(); o.frequency.value = 880; g.gain.setValueAtTime(.0001, t0 + d); g.gain.exponentialRampToValueAtTime(.25, t0 + d + .02); g.gain.exponentialRampToValueAtTime(.0001, t0 + d + .24); o.connect(g); g.connect(actx.destination); o.start(t0 + d); o.stop(t0 + d + .26); });
+    } catch (e) { /* bez zvuku */ }
+  }
+  function tickTimers() {
+    let live = false;
+    timers.forEach((t, i) => {
+      if (t.done) return;
+      if (Date.now() >= t.end) { t.done = true; toast(`Čas! ${rc.steps[i].h}`); try { if (navigator.vibrate) navigator.vibrate([300, 120, 300, 120, 300]); } catch (e) { /* nic */ } beep(); }
+      else live = true;
+    });
+    paintTimers();
+    if (!live) { clearInterval(tick); tick = 0; }
+  }
+  rdlg.addEventListener('click', e => {
+    const b = e.target.closest('[data-timer]'); if (!b || !rc) return;
+    const i = +b.dataset.timer;
+    if (timers.has(i)) timers.delete(i);
+    else {
+      timers.set(i, { end: Date.now() + rc.steps[i].min * 60000 });
+      if (!tick) tick = setInterval(tickTimers, 1000);
+      /* zvuk smí začít jen po kliknutí, proto se připraví tady */
+      try { actx = actx || new (window.AudioContext || window.webkitAudioContext)(); actx.resume(); } catch (er) { /* bez zvuku */ }
+      toast(`Minutka běží: ${dur(rc.steps[i].min)}`);
+    }
+    paintTimers();
+  });
+
+  /* ---------- vaření krok za krokem: velké písmo, displej nezhasne ---------- */
+  let ci = 0, lock = null;
+  async function keepAwake() { try { if (navigator.wakeLock && (!lock || lock.released)) lock = await navigator.wakeLock.request('screen'); $('#cookLock').hidden = !lock; } catch (e) { lock = null; } }
+  function paintCook(dir) {
+    const N = rc.steps.length, stage = $('#cookStage');
+    $('#cookBar').innerHTML = Array.from({ length: N + 2 }, (_, k) => `<li class="${k < ci ? 'on' : k === ci ? 'now' : ''}"></li>`).join('');
+    let html;
+    if (ci === 0) html = `<p class="cook__k">Než začnete · ${esc(rc.forTxt)}</p><h3 class="cook__h">Nachystejte si suroviny</h3><ul class="cook__ing">${[...rc.shop, ...rc.other].map(i => `<li><span>${esc(i.n)}</span><b>${esc(i.q)}</b></li>`).join('')}</ul>`;
+    else if (ci <= N) {
+      const i = ci - 1, s = rc.steps[i];
+      html = `<p class="cook__k">Krok ${ci} z ${N}</p><p class="cook__no" aria-hidden="true">${String(ci).padStart(2, '0')}</p><h3 class="cook__h">${esc(s.h)}</h3><p class="cook__p">${esc(s.p)}</p>${s.stack ? stackHtml(s.stack) : ''}${s.min || s.t ? `<div class="cook__chips">${s.min ? timerBtn('cook__timer', i, s) : ''}${s.t ? `<span class="cook__temp">${IC.temp}${s.t}</span>` : ''}</div>` : ''}`;
+    } else html = `<p class="cook__no cook__no--ok" aria-hidden="true">${IC.ok}</p><h3 class="cook__h">Dobrou chuť!</h3><p class="cook__p">Povedlo se? Pošlete recept dál, ať si ho uvaří i ostatní.</p><div class="cook__end"><button class="btn" type="button" data-rshare>Sdílet recept</button><a class="rb rb--dark" href="${GOOGLE}" target="_blank" rel="noopener">Chutnalo? Hvězdičky na Googlu</a></div>`;
+    stage.innerHTML = `<div class="cook__in">${html}</div>`; stage.scrollTop = 0;
+    if (!reduce && dir) $('.cook__in', stage).animate([{ opacity: 0, transform: `translateX(${dir * 48}px)` }, { opacity: 1, transform: 'none' }], { duration: 460, easing: 'cubic-bezier(.22,1,.36,1)' });
+    $('#cookPrev').disabled = ci === 0;
+    $('#cookNext span').textContent = ci === 0 ? 'Mám všechno, jdeme na to' : ci < N ? 'Další krok' : ci === N ? 'Hotovo' : 'Zpátky na recept';
+    paintTimers();
+  }
+  function openCook() { ci = 0; cook.hidden = false; rdlg.classList.add('cooking'); paintCook(0); $('#cookNext').focus(); keepAwake(); }
+  function closeCook() {
+    if (cook.hidden) return;
+    cook.hidden = true; rdlg.classList.remove('cooking');
+    if (lock) { lock.release().catch(() => { }); lock = null; }
+    $('#rcpCook').focus();
+  }
+  const cookGo = d => { const N = rc.steps.length; if (d > 0 && ci > N) { closeCook(); return; } const n = Math.min(N + 1, Math.max(0, ci + d)); if (n !== ci) { ci = n; paintCook(d); } };
+  $('#rcpCook').addEventListener('click', openCook);
+  $('#cookX').addEventListener('click', closeCook);
+  $('#cookNext').addEventListener('click', () => cookGo(1));
+  $('#cookPrev').addEventListener('click', () => cookGo(-1));
+  rdlg.addEventListener('keydown', e => {
+    if (cook.hidden || e.target.closest('input')) return;
+    if (e.key === 'ArrowRight') { cookGo(1); e.preventDefault(); }
+    if (e.key === 'ArrowLeft') { cookGo(-1); e.preventDefault(); }
+  });
+  /* na telefonu se listuje i tažením prstu */
+  let sx = null;
+  $('#cookStage').addEventListener('touchstart', e => { sx = e.touches[0].clientX; }, { passive: true });
+  $('#cookStage').addEventListener('touchend', e => { if (sx == null) return; const dx = e.changedTouches[0].clientX - sx; sx = null; if (Math.abs(dx) > 70) cookGo(dx < 0 ? 1 : -1); }, { passive: true });
+  document.addEventListener('visibilitychange', () => { if (!cook.hidden && document.visibilityState === 'visible') keepAwake(); });
+
+  /* ---------- sdílení, kopírování a tisk receptu ---------- */
+  function recipeText() {
+    const r = rc, L = [r.title.toUpperCase(), `Recept z Řeznictví Ve Výklenku · ${r.forTxt}`, `Celkem ${dur(r.total)}, z toho práce ${dur(r.work)} · ${LEVEL[r.level]}`, '', 'SUROVINY'];
+    [...r.shop, ...r.other].forEach(i => L.push(`• ${i.n}${i.ask ? ' *' : ''} — ${i.q}`));
+    if (r.shop.some(i => i.ask)) L.push('* podle denní nabídky, zeptejte se u pultu');
+    L.push('', 'POSTUP');
+    r.steps.forEach((s, i) => {
+      L.push('', `${i + 1}. ${s.h}${s.t ? ' · ' + s.t : ''}${s.min ? ' · ' + dur(s.min) : ''}`, s.p);
+      if (s.stack) L.push('Odspodu: ' + s.stack.map(x => x.nm.toLowerCase()).join(' → '));
+    });
+    if (r.tip) L.push('', 'TIP: ' + r.tip);
+    L.push('', 'Řeznictví Ve Výklenku, Milady Horákové 689/6, Praha 7', 'Po–pá 7:00–18:30, so 8:00–12:00 · tel. 603 311 849');
+    return L.join('\n');
+  }
+  function recShareData() {
+    const r = rc, url = recUrl();
+    if (r.kind === 'b') return { title: `Recept na burger ${r.title}`, text: `Recept na můj burger „${r.title}“ z Výklenku: ${st.layers.length} ${pl(st.layers.length, P.vr)} a postup krok za krokem. Uděláš ho taky?`, url };
+    const a = ACC[r.id];
+    return { title: `Recept: ${r.title}`, text: `Recept na ${a.charAt(0).toLowerCase() + a.slice(1)} z Řeznictví Ve Výklenku: ${r.steps.length} ${pl(r.steps.length, P_KR)}, minutky a suroviny ${r.forTxt}.`, url };
+  }
+  async function recShare() {
+    const d = recShareData();
+    if (navigator.share) { try { await navigator.share(d); } catch (e) { /* zrušeno */ } return; }
+    toast(await copyText(d.text + '\n' + d.url) ? 'Odkaz na recept je zkopírovaný' : 'Kopírování se nepovedlo');
+  }
+  $('#rcpShare').addEventListener('click', recShare);
+  rdlg.addEventListener('click', e => { if (e.target.closest('[data-rshare]')) recShare(); });
+  $('#rcpCopy').addEventListener('click', async () => toast(await copyText(recipeText() + '\n\n' + recUrl()) ? 'Celý recept je zkopírovaný' : 'Kopírování se nepovedlo'));
+  $('#rcpPrint').addEventListener('click', () => {
+    const doc = $('.rcp__doc', rbox); if (!doc) return;
+    const old = $('#printBox'); if (old) old.remove();
+    const box = document.createElement('div'), copy = doc.cloneNode(true);
+    const src = $('canvas', doc), dst = $('canvas', copy); if (src && dst) dst.getContext('2d').drawImage(src, 0, 0);
+    box.id = 'printBox'; box.className = 'print-rcp'; box.append(copy); document.body.append(box);
+    document.documentElement.classList.add('printing');
+    const after = () => { box.remove(); document.documentElement.classList.remove('printing'); removeEventListener('afterprint', after); };
+    addEventListener('afterprint', after);
+    print();
+  });
+
+  /* ---------- kudy se k receptu dostat: u jídla a pod nákupním seznamem ---------- */
+  const stub = $('#rRecipe');
+  function paintStub() {
+    if (!stub) return;
+    const isB = st.tab === 1, show = isB ? st.layers.length > 0 : !!(st.meal && st.receipt && st.receipt.code[0] === 'm');
+    stub.hidden = !show; if (!show) return;
+    const r = isB ? burgerRecipe() : mealRecipe(st.meal, st.osob); if (!r) { stub.hidden = true; return; }
+    $('#rStubT').textContent = r.title;
+    $('#rStubM').textContent = `${dur(r.total)} · ${r.steps.length} ${pl(r.steps.length, P_KR)} · ${LEVEL[r.level].toLowerCase()}`;
+    const pic = $('#rStubPic');
+    if (isB) { let c = $('canvas', pic); if (!c) { pic.innerHTML = '<canvas width="168" height="196"></canvas>'; c = $('canvas', pic); } pic.classList.add('b'); drawStack(c); }
+    else { pic.classList.remove('b'); pic.innerHTML = `<img src="img/w/jidla/${r.id}.webp" alt="" width="796" height="600">`; }
+  }
+  stub.addEventListener('click', () => openRecipe(st.tab === 1 ? 'b' : 'm'));
+  $('#mRecipe').addEventListener('click', () => openRecipe('m'));
+
   /* ---------- seznam z odkazu (#seznam=…) ---------- */
   /* Odkaz míří doprostřed stránky: odskočit hned, pak ještě dorovnat, až doběhne zmenšení voleb
      nahoře a načtou se fotky. Náběhová animace panelů posouvá obsah o 24 px, takže ji tu vynecháme.
@@ -924,6 +1264,28 @@
       if (ids.length) { st.rival = { name: burgerName(), s: statsOf(bun, ids), o: odveta }; st.name = ''; layout(); }
       /* s výzvou se odskočí rovnou na ni, ať je pod ní vidět i burger */
       hint(msg); arrive(st.rival ? $('#duel') : tool, 'start'); setTimeout(() => toast(msg), 900);
+      return;
+    }
+    /* recept z odkazu (#recept=m.jídlo.osob nebo #recept=b.…): otevře se jídlo nebo burger a přes něj okno s receptem */
+    const hr = hash.match(/^#recept=([mb])\.(.+)$/);
+    if (hr) {
+      try {
+        if (hr[1] === 'm') {
+          const [id, n] = hr[2].split('.'); if (!MEALS.some(x => x.id === id) || !REC[id]) return;
+          st.osob = Math.min(20, Math.max(1, +n || 4)); $('[data-stepper="osob"]')._paint();
+          setTab(0, true); pickMeal(id, false);
+        } else {
+          const [n, bun, ls, nm] = hr[2].split('.'); if (!ING[bun] || ING[bun].cat !== 'bun') return;
+          const ids = (ls || '').split('-').filter(id => ING[id] && ING[id].cat !== 'bun').slice(0, MAX); if (!ids.length) return;
+          const [li, pe] = String(n).split('x');
+          st.burgeru = Math.min(20, Math.max(1, +li || 4)); st.per = Math.min(3, Math.max(1, +pe || 1)); $('[data-stepper="burgeru"]')._paint(); paintTot();
+          st.name = clean(nm); st.bun = bun; setTab(1, true);
+          ids.forEach(id => addLayer(id, true));
+          showReceipt(burgerList(), false);
+        }
+        arrive(tool, 'start');
+        openRecipe(hr[1]);
+      } catch (e) { /* poškozený odkaz: nic se nestane */ }
       return;
     }
     const m = hash.match(/^#seznam=([mb])\.(.+)$/); if (!m) return;

@@ -10,7 +10,8 @@
 
   /* ---------- toast (sdílí ho i skladba jídla) ---------- */
   const toastEl = $('#toast'); let toastT;
-  const toast = msg => { toastEl.textContent = msg; toastEl.classList.add('on'); clearTimeout(toastT); toastT = setTimeout(() => toastEl.classList.remove('on'), 2600); };
+  /* otevřené modální okno leží nad celou stránkou, proto se zpráva přestěhuje do něj */
+  const toast = msg => { const d = document.querySelector('dialog[open]') || document.body; if (toastEl.parentNode !== d) d.append(toastEl); toastEl.textContent = msg; toastEl.classList.add('on'); clearTimeout(toastT); toastT = setTimeout(() => toastEl.classList.remove('on'), 2600); };
   window.VV = { $, $$, reduce, toast, isPhone };
 
   /* ---------- otevřeno / zavřeno podle pražského času ---------- */

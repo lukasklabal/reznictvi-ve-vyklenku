@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <!-- Šablona náhledových obrázků do chatu (1200 × 630). Vykresluje ji tools/build_share.py --og
-     přes Chrome bez okna: og.html#burger, og.html#seznam, og.html#pozvanka-svickova … -->
+     přes Chrome bez okna: og.html#burger, og.html#seznam, og.html#pozvanka-svickova, og.html#recept-gulas, og.html#recept-burger … -->
 <base href="../">
 <title>Náhled odkazu</title>
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,700..800&family=Inter:wght@500;600;700&family=Caveat:wght@700&display=block" rel="stylesheet">
@@ -61,6 +61,28 @@ h1{margin-top:24px;font:800 86px/.94 "Bricolage Grotesque",sans-serif;letter-spa
 .rc li.ok i{background:var(--paper-ink)}
 .rc li.ok span,.rc li.ok b{color:var(--paper-muted);text-decoration:line-through}
 .rc li b{font-weight:600;white-space:nowrap}
+
+/* recept: fotka ve výklenku a kartička se surovinami */
+#recept .og-bg{position:absolute;inset:0;background:radial-gradient(50% 80% at 76% 40%,rgba(227,16,26,.24),transparent 70%)}
+#recept .arch{left:700px;width:430px;border-radius:215px 215px 0 0}
+#recept .arch-line{left:686px;width:458px;border-radius:229px 229px 0 0}
+#recept .arch.b{background:radial-gradient(70% 50% at 50% 40%,rgba(227,16,26,.45),transparent 72%),#0b0908}
+#recept .arch canvas{position:absolute;inset:0;width:100%;height:100%}
+#recept .txt{top:150px;width:600px}
+#recept h1{margin-top:22px;font-size:78px;line-height:.94;text-wrap:balance}
+#recept .card.b{top:404px}
+#recept .hand{font-size:84px;margin-top:10px}
+.pills{display:flex;flex-wrap:wrap;gap:10px;margin-top:34px}
+.pills span{display:inline-flex;align-items:center;gap:8px;height:44px;padding:0 18px;border-radius:999px;box-shadow:inset 0 0 0 1.5px var(--bone-3);font:600 19px/1 Inter,sans-serif;color:var(--bone)}
+.pills span:first-child{background:var(--red);box-shadow:none}
+.card{position:absolute;left:792px;top:352px;width:340px;padding:22px 24px 18px;background:var(--paper);color:var(--paper-ink);border-radius:6px;transform:rotate(-4deg);box-shadow:0 30px 50px -16px rgba(0,0,0,.7)}
+.card .ck{display:flex;justify-content:space-between;align-items:baseline;font:800 26px/1 "Bricolage Grotesque",sans-serif;letter-spacing:-.02em}
+.card .ck span{font:700 24px/1 Caveat,cursive;color:var(--red);letter-spacing:0}
+.card ul{margin-top:12px;padding:0}
+.card li{display:flex;justify-content:space-between;gap:12px;padding:8px 0;list-style:none;font:500 16px/1.25 Inter,sans-serif}
+.card li+li{border-top:1px dotted rgba(29,26,23,.3)}
+.card li b{font-weight:700;white-space:nowrap}
+.card li i{display:inline-block;width:12px;height:12px;margin-right:9px;border-radius:50%;vertical-align:-1px}
 </style>
 </head>
 <body>
@@ -119,6 +141,21 @@ h1{margin-top:24px;font:800 86px/.94 "Bricolage Grotesque",sans-serif;letter-spa
   </div></div>
 </section>
 
+<section class="og" id="recept" hidden>
+  <div class="og-bg"></div>
+  <img class="logo" src="img/logo-white.png" alt="">
+  <div class="arch-line"></div>
+  <div class="arch" id="rArch"><img id="rDish" src="" alt=""></div>
+  <div class="txt">
+    <p class="k" id="rK">Recept z Výklenku</p>
+    <h1 id="rNm"></h1>
+    <p class="hand">krok za krokem</p>
+    <div class="pills" id="rPills"></div>
+  </div>
+  <div class="card" id="rCard"></div>
+</section>
+
+<script src="js/recepty.js"></script>
 <script src="js/burger-art.js"></script>
 <script>
 (async () => {
@@ -132,6 +169,45 @@ h1{margin-top:24px;font:800 86px/.94 "Bricolage Grotesque",sans-serif;letter-spa
     return;
   }
   if (mode === 'seznam') { document.getElementById('seznam').hidden = false; return; }
+  /* recept: první suroviny pro 4 osoby, stejné výpočty jako v plánovači */
+  const NM = { svickova: 'Svíčková na smetaně', gulas: 'Hovězí guláš', rizek: 'Smažený řízek', steak: 'Steak z roštěné', gril: 'Grilovačka', tatarak: 'Tatarský biftek', kure: 'Pečená kuřecí stehna', licka: 'Hovězí líčka na víně' };
+  const plf = (n, f) => f[n === 1 ? 0 : (n >= 2 && n <= 4 ? 1 : 2)];
+  const RU = { ks: ['ks', 'ks', 'ks', 'ks'], str: ['stroužek', 'stroužky', 'stroužků', 'stroužku'], kra: ['krajíc', 'krajíce', 'krajíců', 'krajíce'], lz: ['lžíce', 'lžíce', 'lžic', 'lžíce'], lzc: ['lžička', 'lžičky', 'lžiček', 'lžičky'], kul: ['kulička', 'kuličky', 'kuliček', 'kuličky'], sn: ['snítka', 'snítky', 'snítek', 'snítky'], list: ['list', 'listy', 'listů', 'listu'] };
+  const fmt = (q, u, n) => {
+    if (typeof q === 'string') return q;
+    const t = q * n;
+    if (u === 'g' || u === 'ml') { const st = t >= 300 ? 50 : 10, v = Math.max(st, Math.round(t / st) * st); return v >= 1000 ? (v / 1000).toLocaleString('cs-CZ', { maximumFractionDigits: 2 }) + (u === 'g' ? ' kg' : ' l') : v + ' ' + u; }
+    const v = t >= 3 ? Math.round(t) : Math.max(.5, Math.round(t * 2) / 2), w = Math.floor(v), half = v - w >= .5;
+    return (w || '') + (half ? '½' : '') + ' ' + (half ? RU[u][3] : plf(w, RU[u]));
+  };
+  const dur = m => m < 60 ? m + ' min' : Math.floor(m / 60) + ' h' + (m % 60 ? ' ' + m % 60 + ' min' : '');
+  const LEVEL = ['', 'Snadné', 'Středně náročné', 'Náročnější'];
+  if (mode.startsWith('recept-')) {
+    const id = mode.slice(7), sec = document.getElementById('recept'); sec.hidden = false;
+    const pills = document.getElementById('rPills'), card = document.getElementById('rCard');
+    if (id !== 'burger') {
+      const r = window.VVRecipes[id];
+      document.getElementById('rDish').src = `img/w/jidla/${id}-l.webp`;
+      document.getElementById('rNm').textContent = NM[id];
+      pills.innerHTML = [dur(r.total), r.steps.length + ' ' + plf(r.steps.length, ['krok', 'kroky', 'kroků']), LEVEL[r.level]].map(t => `<span>${t}</span>`).join('');
+      card.innerHTML = `<p class="ck">Suroviny <span>pro 4 osoby</span></p><ul>${r.ing.slice(0, 4).map(([n, q, u]) => `<li><span>${n.replace(/ \(.*\)/, '')}</span><b>${fmt(q, u, 4)}</b></li>`).join('')}</ul>`;
+      return;
+    }
+    document.getElementById('rK').textContent = 'Recept z plánovače';
+    document.getElementById('rNm').textContent = 'Burger podle vás';
+    pills.innerHTML = ['Postup na míru', 'Minutky', 'Skládání po vrstvách'].map(t => `<span>${t}</span>`).join('');
+    const arch = document.getElementById('rArch'); arch.classList.add('b'); arch.innerHTML = '<canvas id="rbcv" width="860" height="1280"></canvas>';
+    const B = [['base:bs', 'Spodek housky', '#d9903d'], ['sauce:ok', 'Kečup', '#c62828'], ['patty', 'Hovězí burger 150 g', '#4f2c1c'], ['cheese:sc', 'Čedar', '#f5a623'], ['bacon', 'Slanina', '#9a2a24'], ['lettuce', 'Salát', '#7dbb42'], ['tomato', 'Rajče', '#d93a26'], ['top:bs', 'Vršek housky', '#d9903d']];
+    card.classList.add('b'); card.innerHTML = `<p class="ck">Skládání <span>odspodu</span></p><ul>${B.slice(0, 4).map((b, i) => `<li><span><i style="background:${b[2]}"></i>${i + 1}. ${b[1]}</span></li>`).join('')}</ul>`;
+    const A = window.VVArt, arts = B.map(b => A.art(b[0]));
+    const imgs = await Promise.all(arts.map(a => new Promise((res, rej) => { const i = new Image(); i.onload = () => res(i); i.onerror = rej; i.src = a.src; })));
+    const cv = document.getElementById('rbcv'), x = cv.getContext('2d'), W = cv.width, H = cv.height;
+    let y = arts[0].g; const bot = arts.map(a => { const v = y - a.b; y += a.t; return v; });
+    const lo = Math.min(...bot), total = y + arts[arts.length - 1].top - lo, k = Math.min(700 / A.W, 520 / total), baseY = 700;
+    x.imageSmoothingQuality = 'high';
+    arts.forEach((a, i) => x.drawImage(imgs[i], W / 2 - A.CX * k, baseY - (bot[i] - lo + a.H) * k, A.W * k, a.H * k));
+    return;
+  }
 
   /* burger: stejné skládání a stejná čísla jako v plánovači */
   document.getElementById('burger').hidden = false;

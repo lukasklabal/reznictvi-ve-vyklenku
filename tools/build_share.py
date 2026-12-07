@@ -2,7 +2,7 @@
 """Stránky pro sdílené odkazy z plánovače a jejich náhledy do chatu.
 
 Plánovač neposílá odkazy rovnou na hlavní stránku, ale přes malé stránky
-burger/, pozvanka/<jídlo>/ a seznam/. Každá má vlastní náhled (og:title,
+burger/, pozvanka/<jídlo>/, recept/<jídlo>/, recept/burger/ a seznam/. Každá má vlastní náhled (og:title,
 og:image), takže v WhatsAppu nebo Messengeru je vidět výzva, konkrétní jídlo
 nebo účtenka. Návštěvníka hned přesměruje na plánovač; data burgeru nebo
 seznamu jsou za #, server je nevidí a předají se beze změny:
@@ -11,6 +11,8 @@ seznamu jsou za #, server je nevidí a předají se beze změny:
   burger/#!bs.ph-sc-us           → ../#odveta=bs.ph-sc-us   (odpověď na výzvu)
   pozvanka/svickova/#4~v sobotu  → ../../#seznam=m.svickova.4~v sobotu
   seznam/#b.4.bs.ph-sc           → ../#seznam=b.4.bs.ph-sc
+  recept/gulas/#2                → ../../#recept=m.gulas.2
+  recept/burger/#4.bs.ph-sc.Jméno → ../../#recept=b.4.bs.ph-sc.Jméno
 
 Použití:
   python3 tools/build_share.py          # jen stránky
@@ -105,6 +107,14 @@ def pages():
              'V odkazu je nákupní seznam: co koupit v Řeznictví Ve Výklenku a co jinde.',
              f'pozvanka-{mid}.jpg', f'{nm} a pozvánka na jídlo',
              f"'#seznam=m.{mid}.' + (h || '4')")
+        page('recept/' + mid, '../../', f'Recept: {nm}',
+             'Krok za krokem, s minutkami a surovinami na tolik porcí, kolik potřebujete. Z Řeznictví Ve Výklenku.',
+             f'recept-{mid}.jpg', f'{nm}: recept z Řeznictví Ve Výklenku',
+             f"'#recept=m.{mid}.' + (h || '4')")
+    page('recept/burger', '../../', 'Recept na můj burger',
+         'Postup přesně podle vrstev, které jsem naskládal v plánovači Řeznictví Ve Výklenku.',
+         'recept-burger.jpg', 'Burger a recept krok za krokem',
+         "(h ? '#recept=b.' + h : '#skladba')")
 
 
 def shoot(mode, name):
@@ -130,3 +140,5 @@ if __name__ == '__main__':
         shoot('seznam', 'seznam')
         for mid, _, _ in MEALS:
             shoot('pozvanka-' + mid, 'pozvanka-' + mid)
+            shoot('recept-' + mid, 'recept-' + mid)
+        shoot('recept-burger', 'recept-burger')

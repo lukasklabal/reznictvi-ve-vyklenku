@@ -36,7 +36,7 @@
 <!-- úvodní fotka: telefon dostane svůj výřez, ostatní větší verzi (media musí sedět s <source> v hero) -->
 <link rel="preload" as="image" href="img/w/pult-hero-phone.webp" media="(max-width: 700px)" fetchpriority="high">
 <link rel="preload" as="image" href="img/w/pult-hero.webp" imagesrcset="img/w/pult-hero-1280.webp 1280w, img/w/pult-hero.webp 1920w" imagesizes="100vw" media="(min-width: 701px)" fetchpriority="high">
-<link rel="stylesheet" href="css/site.css?v=45">
+<link rel="stylesheet" href="css/site.css?v=49">
 </head>
 <body>
 <a class="skip" href="#obsah">Přeskočit na obsah</a>
@@ -260,7 +260,10 @@
                   <output aria-live="polite"><span>4</span></output>
                   <button type="button" aria-label="Přidat osobu">+</button>
                 </div>
-                <button class="mini people__share" type="button" id="mShare" hidden><svg viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M10 13V3m0 0L6.5 6.5M10 3l3.5 3.5M4 11v5h12v-5" stroke="currentColor" stroke-width="1.6"/></svg>Pozvat na jídlo</button>
+                <div class="people__acts" id="peopleActs" hidden>
+                  <button class="mini mini--hot people__rcp" type="button" id="mRecipe"><svg viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M10 5.2C8.4 4 6.2 3.6 3.5 3.8v11c2.7-.2 4.9.2 6.5 1.4m0-11c1.6-1.2 3.8-1.6 6.5-1.4v11c-2.7-.2-4.9.2-6.5 1.4m0-11v11" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/></svg>Recept</button>
+                <button class="mini people__share" type="button" id="mShare"><svg viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M10 13V3m0 0L6.5 6.5M10 3l3.5 3.5M4 11v5h12v-5" stroke="currentColor" stroke-width="1.6"/></svg>Pozvat na jídlo</button>
+                </div>
               </div>
             </div>
 
@@ -335,6 +338,12 @@
                 <button class="btn draft__go" type="button" id="bDone" data-magnet><span>Připravit nákupní seznam</span> <svg viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M4 10h12m-5-5 5 5-5 5" stroke="currentColor" stroke-width="1.6"/></svg></button>
               </div>
             </div>
+            <!-- recept k vybranému jídlu nebo ke skládanému burgeru -->
+            <button class="rstub" type="button" id="rRecipe" hidden>
+              <span class="rstub__pic" id="rStubPic" aria-hidden="true"></span>
+              <span class="rstub__txt"><span class="rstub__k">Recept krok za krokem</span><span class="rstub__t" id="rStubT"></span><span class="rstub__m" id="rStubM"></span></span>
+              <span class="rstub__go" aria-hidden="true"><svg viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M4 10h12m-5-5 5 5-5 5" stroke="currentColor" stroke-width="1.6"/></svg></span>
+            </button>
             <button class="till__back" type="button" id="rBack" hidden>← Upravit burger</button>
           </aside>
         </div>
@@ -527,10 +536,30 @@
     </div>
   </div>
 </dialog>
+<!-- recept: suroviny, postup s minutkami, vaření krok za krokem; obsah skládá js/skladba.js -->
+<dialog class="rcp" id="recipe" aria-labelledby="rcpT">
+  <form method="dialog" class="rcp__x"><button type="submit" aria-label="Zavřít recept">×</button></form>
+  <div class="rcp__scroll" id="rcpScroll" tabindex="-1" autofocus></div>
+  <div class="rcp__bar">
+    <p class="rcp__bt" id="rcpBt"></p>
+    <button class="btn btn--sm rcp__cook" type="button" id="rcpCook"><svg viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M6.5 4.5v11l9-5.5-9-5.5Z" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg><span>Vařit krok za krokem</span></button>
+    <button class="rb" type="button" id="rcpShare" aria-label="Sdílet recept"><svg viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M10 13V3m0 0L6.5 6.5M10 3l3.5 3.5M4 11v5h12v-5" stroke="currentColor" stroke-width="1.6"/></svg><span>Sdílet</span></button>
+    <button class="rb" type="button" id="rcpCopy" aria-label="Kopírovat celý recept"><svg viewBox="0 0 20 20" fill="none" aria-hidden="true"><rect x="7" y="7" width="9.5" height="9.5" rx="2" stroke="currentColor" stroke-width="1.5"/><path d="M13 7V5a1.5 1.5 0 0 0-1.5-1.5h-6A1.5 1.5 0 0 0 4 5v6a1.5 1.5 0 0 0 1.5 1.5H7" stroke="currentColor" stroke-width="1.5"/></svg><span>Kopírovat</span></button>
+    <button class="rb" type="button" id="rcpPrint" aria-label="Vytisknout recept"><svg viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M6 7.5V3.5h8v4M6 14H4.2a1 1 0 0 1-1-1V8.6a1 1 0 0 1 1-1h11.6a1 1 0 0 1 1 1V13a1 1 0 0 1-1 1H14M6 11.5h8v5H6z" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/></svg><span>Tisk</span></button>
+  </div>
+  <div class="cook" id="cook" hidden role="region" aria-label="Vaření krok za krokem">
+    <div class="cook__top"><ol class="cook__bar" id="cookBar" aria-hidden="true"></ol><button class="cook__x" type="button" id="cookX" aria-label="Ukončit vaření krok za krokem">×</button></div>
+    <div class="cook__stage" id="cookStage" aria-live="polite"></div>
+    <div class="cook__nav"><button class="rb rb--dark" type="button" id="cookPrev">← Zpět</button><button class="btn" type="button" id="cookNext"><span>Další krok</span> <svg viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M4 10h12m-5-5 5 5-5 5" stroke="currentColor" stroke-width="1.6"/></svg></button></div>
+    <p class="cook__lock" id="cookLock" hidden>Displej necháme svítit, dokud vaříte.</p>
+  </div>
+</dialog>
+
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
-<script src="js/site.js?v=45" defer></script>
-<script src="js/burger-art.js?v=45" defer></script>
-<script src="js/skladba.js?v=45" defer></script>
+<script src="js/site.js?v=49" defer></script>
+<script src="js/burger-art.js?v=49" defer></script>
+<script src="js/recepty.js?v=49" defer></script>
+<script src="js/skladba.js?v=49" defer></script>
 </body>
 </html>
