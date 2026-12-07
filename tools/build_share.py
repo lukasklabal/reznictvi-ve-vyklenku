@@ -18,8 +18,8 @@ Použití:
   python3 tools/build_share.py          # jen stránky
   python3 tools/build_share.py --og     # i obrázky img/og/*.jpg (Chrome bez okna, šablona tools/og.html)
 
-Po spuštění webu na vlastní doméně změňte SITE (a stejnou adresu v index.html
-a manifest.webmanifest) a skript spusťte znovu.
+Při změně domény přepište SITE (a stejnou adresu v index.html, CNAME
+a sitemap.xml) a skript spusťte znovu.
 """
 import html
 import os
@@ -27,7 +27,7 @@ import subprocess
 import sys
 import tempfile
 
-SITE = 'https://lukasklabal.github.io/reznictvi-ve-vyklenku/'
+SITE = 'https://reznictvivevyklenku.cz/'
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 CHROME = '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome'
 
