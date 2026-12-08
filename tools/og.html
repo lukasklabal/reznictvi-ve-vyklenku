@@ -197,7 +197,7 @@ h1{margin-top:24px;font:800 86px/.94 "Bricolage Grotesque",sans-serif;letter-spa
     document.getElementById('rNm').textContent = 'Burger podle vás';
     pills.innerHTML = ['Postup na míru', 'Minutky', 'Skládání po vrstvách'].map(t => `<span>${t}</span>`).join('');
     const arch = document.getElementById('rArch'); arch.classList.add('b'); arch.innerHTML = '<canvas id="rbcv" width="860" height="1280"></canvas>';
-    const B = [['base:bs', 'Spodek housky', '#d9903d'], ['sauce:ok', 'Kečup', '#c62828'], ['patty', 'Hovězí burger 150 g', '#4f2c1c'], ['cheese:sc', 'Čedar', '#f5a623'], ['bacon', 'Slanina', '#9a2a24'], ['lettuce', 'Salát', '#7dbb42'], ['tomato', 'Rajče', '#d93a26'], ['top:bs', 'Vršek housky', '#d9903d']];
+    const B = [['base:bs', 'Spodek housky', '#d9903d'], ['sauce:ok', 'Kečup', '#c62828'], ['patty', 'Hovězí burger 250 g', '#4f2c1c'], ['cheese:sc', 'Čedar', '#f5a623'], ['bacon', 'Slanina', '#9a2a24'], ['lettuce', 'Salát', '#7dbb42'], ['tomato', 'Rajče', '#d93a26'], ['top:bs', 'Vršek housky', '#d9903d']];
     card.classList.add('b'); card.innerHTML = `<p class="ck">Skládání <span>odspodu</span></p><ul>${B.slice(0, 4).map((b, i) => `<li><span><i style="background:${b[2]}"></i>${i + 1}. ${b[1]}</span></li>`).join('')}</ul>`;
     const A = window.VVArt, arts = B.map(b => A.art(b[0]));
     const imgs = await Promise.all(arts.map(a => new Promise((res, rej) => { const i = new Image(); i.onload = () => res(i); i.onerror = rej; i.src = a.src; })));

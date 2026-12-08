@@ -105,7 +105,7 @@
     bb: { nm: 'Brioška', ln: 'Briošky', cat: 'bun', w: ELSE, c: '#e9ad4f' },
     bc: { nm: 'Celozrnná', ln: 'Celozrnné housky', cat: 'bun', w: ELSE, c: '#9c6230' },
 
-    ph: { nm: 'Hovězí burger 150 g', ch: 'Hovězí 150 g', ln: 'Hovězí burgery po 150 g', cat: 'maso', w: SHOP, c: '#4f2c1c', q: 1, u: 'ks', k: 'patty', meat: 1 },
+    ph: { nm: 'Hovězí burger 250 g', ch: 'Hovězí 250 g', ln: 'Hovězí burgery po 250 g', cat: 'maso', w: SHOP, c: '#4f2c1c', q: 1, u: 'ks', k: 'patty', meat: 1 },
     pk: { nm: 'Plátek krkovičky', ch: 'Krkovička', ln: 'Krkovička na plátky', cat: 'maso', w: SHOP, c: '#c2855a', q: 1, u: 'plat', k: 'pork', meat: 1 },
 
     sc: { nm: 'Čedar', cat: 'syr', w: SHOP, c: '#f5a623', q: 1, u: 'plat', k: 'cheese:sc' },
@@ -961,7 +961,7 @@
     if (uz.length) steps.push({ h: 'Uzeniny', p: cap1(uz.join(', ')) + '.' });
     if (has('tk')) steps.push({ h: 'Cibulové kroužky', p: 'Kroužky upečte v troubě podle návodu na balení, ať jsou hotové zároveň s masem.' });
     const melt = ' Minutu před koncem položte na maso sýr, pánev přikryjte pokličkou a nechte ho v páře roztéct.';
-    if (has('ph')) steps.push({ h: 'Burgery na pánev', p: 'Pánev nebo gril rozpalte co nejvíc. Burgery osolte a opepřete z obou stran až těsně před pečením. Pečte je 3 minuty, otočte jen jednou a pečte další 2 až 3 minuty. Nemačkejte je obracečkou, vymáčkli byste z nich šťávu. Propečený burger má uvnitř 70 °C.' + (cheese ? melt : ''), min: 3 });
+    if (has('ph')) steps.push({ h: 'Burgery na pánev', p: 'Pánev nebo gril rozpalte co nejvíc. Burgery osolte a opepřete z obou stran až těsně před pečením. Burgery z 250 g masa jsou silné, pečte je 4 minuty, otočte jen jednou a pečte další 3 až 4 minuty. Nemačkejte je obracečkou, vymáčkli byste z nich šťávu. Propečený burger má uvnitř 70 °C.' + (cheese ? melt : ''), min: 4 });
     if (has('pk')) steps.push({ h: 'Plátky krkovičky', p: 'Krkovičku lehce naklepejte na centimetr, osolte a opepřete. Na rozpálené pánvi ji pečte 3 až 4 minuty z každé strany, propečená je při 63 °C uvnitř.' + (cheese && !has('ph') ? melt : ''), min: 4 });
     if (has('tv')) steps.push({ h: 'Volské oko', p: 'Na másle usmažte vejce na mírném ohni, aby bílek ztuhl a žloutek zůstal tekutý.', min: 3 });
     steps.push({ h: 'Opečte housky', p: (has('ph') || has('pk') ? 'Zatímco maso minutu odpočívá, housky' : 'Housky') + ' rozkrojte a řeznou stranou opečte na pánvi dozlatova. Opečená houska nenasákne šťávou a nerozmočí se.', min: 1 });
