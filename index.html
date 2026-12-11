@@ -6,7 +6,7 @@
 <title>Řeznictví Ve Výklenku · maso a uzeniny na Milady Horákové, Praha 7</title>
 <meta name="description" content="Tradiční řeznictví na Milady Horákové v Praze 7. Chlazené maso z českých chovů, uzeniny z půlky Evropy a plánovač, který vám spočítá nákup na svíčkovou i burger.">
 <meta name="theme-color" content="#0e0c0b">
-<script>try{var t=localStorage.getItem("vv:theme");if(t==="light")document.documentElement.dataset.theme=t}catch(e){}</script>
+<script>document.documentElement.classList.add("js");try{var t=localStorage.getItem("vv:theme");if(t==="light")document.documentElement.dataset.theme=t}catch(e){}</script>
 <!-- Náhled odkazu pro WhatsApp, Messenger a sociální sítě. Adresy musí být celé:
      při změně domény přepsat https://reznictvivevyklenku.cz/ tady (og:url, og:image,
      canonical, JSON-LD), v SITE v tools/build_share.py (skript spustit znovu), v CNAME a sitemap.xml. -->
@@ -30,10 +30,11 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,300..800&family=Inter:wght@400..700&family=Caveat:wght@600;700&display=swap" rel="stylesheet">
-<!-- úvodní fotka: telefon dostane svůj výřez, ostatní větší verzi (media musí sedět s <source> v hero) -->
-<link rel="preload" as="image" href="img/w/pult-hero-phone.webp" media="(max-width: 700px)" fetchpriority="high">
-<link rel="preload" as="image" href="img/w/pult-hero.webp" imagesrcset="img/w/pult-hero-1280.webp 1280w, img/w/pult-hero.webp 1920w" imagesizes="100vw" media="(min-width: 701px)" fetchpriority="high">
-<link rel="stylesheet" href="css/site.css?v=50">
+<!-- úvodní fotka: telefon dostane svislý výřez, ostatní celý pult (media musí sedět s <source> v hero).
+     Skutečné fotky prodejny jsou v img/w/f jako AVIF i WebP, vyrábí je tools/build_photos.py. -->
+<link rel="preload" as="image" type="image/avif" href="img/w/f/pult-tel-1080.avif" imagesrcset="img/w/f/pult-tel-720.avif 720w, img/w/f/pult-tel-1080.avif 1080w" imagesizes="100vw" media="(max-width: 700px)" fetchpriority="high">
+<link rel="preload" as="image" type="image/avif" href="img/w/f/pult-1920.avif" imagesrcset="img/w/f/pult-960.avif 960w, img/w/f/pult-1440.avif 1440w, img/w/f/pult-1920.avif 1920w, img/w/f/pult-2560.avif 2560w" imagesizes="100vw" media="(min-width: 701px)" fetchpriority="high">
+<link rel="stylesheet" href="css/site.css?v=54">
 </head>
 <body>
 <a class="skip" href="#obsah">Přeskočit na obsah</a>
@@ -82,8 +83,10 @@
       </h1>
       <div class="hero__media" id="heroMedia">
         <picture>
-          <source media="(max-width: 700px)" srcset="img/w/pult-hero-phone.webp">
-          <img src="img/w/pult-hero.webp" srcset="img/w/pult-hero-1280.webp 1280w, img/w/pult-hero.webp 1920w" sizes="100vw" alt="Pult řeznictví Ve Výklenku plný masa a uzenin s ručně psanými cenovkami" width="1920" height="870" fetchpriority="high">
+          <source media="(max-width: 700px)" type="image/avif" srcset="img/w/f/pult-tel-720.avif 720w, img/w/f/pult-tel-1080.avif 1080w" sizes="100vw">
+          <source media="(max-width: 700px)" type="image/webp" srcset="img/w/f/pult-tel-720.webp 720w, img/w/f/pult-tel-1080.webp 1080w" sizes="100vw">
+          <source type="image/avif" srcset="img/w/f/pult-960.avif 960w, img/w/f/pult-1440.avif 1440w, img/w/f/pult-1920.avif 1920w, img/w/f/pult-2560.avif 2560w" sizes="100vw">
+          <img class="lq" data-lq="pult" style="--lq:url(data:image/svg+xml,%3Csvg%20xmlns=%27http://www.w3.org/2000/svg%27%20viewBox=%270%200%2024%2014%27%20preserveAspectRatio=%27none%27%3E%3Cfilter%20id=%27b%27%20x=%270%27%20y=%270%27%20width=%271%27%20height=%271%27%20color-interpolation-filters=%27sRGB%27%3E%3CfeGaussianBlur%20stdDeviation=%271.1%27/%3E%3CfeComponentTransfer%3E%3CfeFuncA%20type=%27discrete%27%20tableValues=%271%201%27/%3E%3C/feComponentTransfer%3E%3C/filter%3E%3Cimage%20width=%2724%27%20height=%2714%27%20preserveAspectRatio=%27none%27%20filter=%27url%28%23b%29%27%20href=%27data:image/webp;base64,UklGRr4AAABXRUJQVlA4ILIAAACQBACdASoYAA4APtFUo0uoJKMhsAgBABoJagCdAywTpIremt46yvTDAaPn1gAA/vF+Jhpx3+yrH2+iRWN9uaZLoq/lHk1lD3f/E9jJBLTmkyZLig//83JbgAYvNwk2onIGrZYGGA/9LEpkFUeQT/vCbYC9DBCrcRFq+aHJiiwxvEymSqmts0FFjpQswKuM+s4vC/FaVw7j6SoWwUZGQMZi/vsT0BzxjH1BgBFGzJiSAAAA%27/%3E%3C/svg%3E)" src="img/w/f/pult-1920.webp" srcset="img/w/f/pult-960.webp 960w, img/w/f/pult-1440.webp 1440w, img/w/f/pult-1920.webp 1920w, img/w/f/pult-2560.webp 2560w" sizes="100vw" alt="Pult Řeznictví Ve Výklenku zepředu: chlazené maso ve vitríně, uzené na pultu a býk na zdi" width="1920" height="1080" fetchpriority="high">
         </picture>
       </div>
       <div class="hero__outwrap" id="heroOut" aria-hidden="true">
@@ -187,7 +190,11 @@
           <li class="tag" style="--r:1.5deg">Z Maďarska</li>
         </ul>
       </div>
-      <div class="arch wipe"><img src="img/w/m-uzeniny.webp" srcset="img/w/m-uzeniny-600.webp 600w, img/w/m-uzeniny.webp 1100w" sizes="(max-width: 760px) 100vw, 40vw" alt="Nakrájený salám na tmavém prkně s chilli a rozmarýnem" loading="lazy"></div>
+      <!-- skutečné fotky z pultu: křídové cenovky s původem uzenin a prasátko na šunce -->
+      <div class="deli__pics">
+        <div class="arch wipe ph"><picture><source type="image/avif" srcset="img/w/f/uzeniny-600.avif 600w, img/w/f/uzeniny-900.avif 900w, img/w/f/uzeniny-1200.avif 1200w" sizes="(max-width: 760px) 92vw, 540px"><img class="lq" data-lq="uzeniny" style="--lq:url(data:image/svg+xml,%3Csvg%20xmlns=%27http://www.w3.org/2000/svg%27%20viewBox=%270%200%2024%2030%27%20preserveAspectRatio=%27none%27%3E%3Cfilter%20id=%27b%27%20x=%270%27%20y=%270%27%20width=%271%27%20height=%271%27%20color-interpolation-filters=%27sRGB%27%3E%3CfeGaussianBlur%20stdDeviation=%271.1%27/%3E%3CfeComponentTransfer%3E%3CfeFuncA%20type=%27discrete%27%20tableValues=%271%201%27/%3E%3C/feComponentTransfer%3E%3C/filter%3E%3Cimage%20width=%2724%27%20height=%2730%27%20preserveAspectRatio=%27none%27%20filter=%27url%28%23b%29%27%20href=%27data:image/webp;base64,UklGRlABAABXRUJQVlA4IEQBAACwBgCdASoYAB4APtFUokuoJKMhsAgBABoJbACdMyMv/qUB3qDuhYsVZvHlXTQXgRjplDXkFffm3evAv2x+oAD+z2iBPNAtrwUc0Rr4UVVB35kU33mtigso91aPXqy+IBybQqovEUAfqi5TQDKHw1Uch/peITz/LUatE9zYoL904md0jwHvrqa414CNiH1+O0BVSi3qmAgs+rLpZ4zDGaq94OZC2rQ33JgnDmrMNKPMWw0ZifJW2h/FZ1glvf4Ov3O89kvMVc1/UEaJcmbKOdfQZIJ3cg2p14UjAy2wVdAKgkj8kHoIA33Roswh8N69AkVuawlUIgjoM1sixnVJmHNTzO8ybLPvQJUhOBC+aNd0XEXqPUAZWJyHpXeyephFP1PEHlk+oPEDvWoFn6VGvtN5BlMmGWtAVKE0ynI6ULFj/vnZAAA=%27/%3E%3C/svg%3E)" data-par=".06" src="img/w/f/uzeniny-900.webp" srcset="img/w/f/uzeniny-600.webp 600w, img/w/f/uzeniny-900.webp 900w, img/w/f/uzeniny-1200.webp 1200w" sizes="(max-width: 760px) 92vw, 540px" alt="Klobásy a salámy v pultu s křídovými cenovkami, mezi nimi Pick Makói a mangalica klobása z Maďarska" width="900" height="1125" loading="lazy" decoding="async"></picture></div>
+        <div class="deli__pig rv" data-par-box=".16"><div class="ph"><picture><source type="image/avif" srcset="img/w/f/prase-360.avif 360w, img/w/f/prase-560.avif 560w" sizes="(max-width: 760px) 34vw, 200px"><img class="lq" data-lq="prase" style="--lq:url(data:image/svg+xml,%3Csvg%20xmlns=%27http://www.w3.org/2000/svg%27%20viewBox=%270%200%2024%2024%27%20preserveAspectRatio=%27none%27%3E%3Cfilter%20id=%27b%27%20x=%270%27%20y=%270%27%20width=%271%27%20height=%271%27%20color-interpolation-filters=%27sRGB%27%3E%3CfeGaussianBlur%20stdDeviation=%271.1%27/%3E%3CfeComponentTransfer%3E%3CfeFuncA%20type=%27discrete%27%20tableValues=%271%201%27/%3E%3C/feComponentTransfer%3E%3C/filter%3E%3Cimage%20width=%2724%27%20height=%2724%27%20preserveAspectRatio=%27none%27%20filter=%27url%28%23b%29%27%20href=%27data:image/webp;base64,UklGRiYBAABXRUJQVlA4IBoBAAAwBgCdASoYABgAPtFcpk6oJSMiKAqpABoJbACdEf/ngCaAlQPd6QJfxytahhReVfW1Qi/U/H5HOpigAP7SA5D8IZqxA1Ncfcqn2vMSGeKIUYG2E2SPI2iDYP7qGwXr/NI4GHnhRuNEn7Ugu8uG7nG+udPes9D4w4RZ8R1WUXsb0vv61SaimgS29mtOHkTtBq69P+ZZ+jf7ejkZqONzOD6yKuElLVROpo9RWcuDofLnKFwzcsz6YUSLv9sfgDM/0blyrdCvFoJQO8oBPXZ5EGbpWMzWP6cz7quku6DOTdN3zwoLoYm9ydzz7Ktczvj+GT/WrRoP0FipS7fxBRlvIadabjp5FSkMPQgnaNkiBq4s+/DzGNCrttkR4AA=%27/%3E%3C/svg%3E)" src="img/w/f/prase-560.webp" srcset="img/w/f/prase-360.webp 360w, img/w/f/prase-560.webp 560w" sizes="(max-width: 760px) 34vw, 200px" alt="Černé prasátko na šunce, za ním visí uzené maso" width="560" height="560" loading="lazy" decoding="async"></picture></div></div>
+      </div>
     </div>
   </section>
 
@@ -368,15 +375,16 @@
         <p class="lead rv">Bílé kachlíky, plný pult a&nbsp;cenovky psané rukou. Na Milady Horákové 689/6.</p>
       </div>
       <div class="arcade rv" id="arcade">
-        <button class="arc on" type="button" data-cur="Otevřít" aria-label="Fotka 1 z 6"><img src="img/w/prodejna-21.webp" srcset="img/w/prodejna-21-480.webp 480w, img/w/prodejna-21.webp 800w" sizes="(max-width: 760px) 78vw, 50vw" alt="Prodejna s dlouhým chladicím pultem a regály" loading="lazy"><span class="arc__no">1</span><span class="arc__cap" aria-hidden="true">Dobrý den!</span></button>
-        <button class="arc" type="button" data-cur="Otevřít" aria-label="Fotka 2 z 6"><img src="img/w/prodejna-81.webp" srcset="img/w/prodejna-81-480.webp 480w, img/w/prodejna-81.webp 800w" sizes="(max-width: 760px) 78vw, 50vw" alt="Výloha s logem býka" loading="lazy"><span class="arc__no">2</span><span class="arc__cap" aria-hidden="true">Co to bude?</span></button>
-        <button class="arc" type="button" data-cur="Otevřít" aria-label="Fotka 3 z 6"><img src="img/w/pult-uzeniny.webp" srcset="img/w/pult-uzeniny-480.webp 480w, img/w/pult-uzeniny.webp 800w" sizes="(max-width: 760px) 78vw, 50vw" alt="Uzeniny a salámy v chladicím pultu s cenovkami" loading="lazy"><span class="arc__no">3</span><span class="arc__cap" aria-hidden="true">Kolik deka?</span></button>
-        <button class="arc" type="button" data-cur="Otevřít" aria-label="Fotka 4 z 6"><img src="img/w/prodejna-71.webp" srcset="img/w/prodejna-71-480.webp 480w, img/w/prodejna-71.webp 800w" sizes="(max-width: 760px) 78vw, 50vw" alt="Vstup do prodejny a řeznický špalek" loading="lazy"><span class="arc__no">4</span><span class="arc__cap" aria-hidden="true">Nakrájet?</span></button>
-        <button class="arc" type="button" data-cur="Otevřít" aria-label="Fotka 5 z 6"><img src="img/w/prodejna-31.webp" srcset="img/w/prodejna-31-480.webp 480w, img/w/prodejna-31.webp 800w" sizes="(max-width: 760px) 78vw, 50vw" alt="Regály s omáčkami, kořením a nápoji" loading="lazy"><span class="arc__no">5</span><span class="arc__cap" aria-hidden="true">Ještě něco?</span></button>
-        <button class="arc" type="button" data-cur="Otevřít" aria-label="Fotka 6 z 6"><img src="img/w/prodejna-6.webp" srcset="img/w/prodejna-6-480.webp 480w, img/w/prodejna-6.webp 800w" sizes="(max-width: 760px) 78vw, 50vw" alt="Pečivo u pultu prodejny" loading="lazy"><span class="arc__no">6</span><span class="arc__cap" aria-hidden="true">Tak zase příště!</span></button>
+        <button class="arc on" type="button" data-cur="Zvětšit" aria-label="Zvětšit fotku 1 ze 7" aria-haspopup="dialog" data-big="img/w/f/a-pult" data-w="1200,1800,2400"><picture><source type="image/avif" srcset="img/w/f/a-pult-800.avif 800w, img/w/f/a-pult-1200.avif 1200w, img/w/f/a-pult-1800.avif 1800w" sizes="(max-width: 760px) 120vw, min(118vh, 1140px)"><img class="lq" data-lq="a-pult" style="--lq:url(data:image/svg+xml,%3Csvg%20xmlns=%27http://www.w3.org/2000/svg%27%20viewBox=%270%200%2024%2014%27%20preserveAspectRatio=%27none%27%3E%3Cfilter%20id=%27b%27%20x=%270%27%20y=%270%27%20width=%271%27%20height=%271%27%20color-interpolation-filters=%27sRGB%27%3E%3CfeGaussianBlur%20stdDeviation=%271.1%27/%3E%3CfeComponentTransfer%3E%3CfeFuncA%20type=%27discrete%27%20tableValues=%271%201%27/%3E%3C/feComponentTransfer%3E%3C/filter%3E%3Cimage%20width=%2724%27%20height=%2714%27%20preserveAspectRatio=%27none%27%20filter=%27url%28%23b%29%27%20href=%27data:image/webp;base64,UklGRsIAAABXRUJQVlA4ILYAAACwBACdASoYAA4APtFUo0uoJKMhsAgBABoJaACdMoAlvBf8Dk1LMl7Kgczfg9wAAP7lIzJJrnZPKSghFecPAcZttl5TCOF5AN4yqooivRQFrvDKZBbs7IXNI2r6dgDkQ6PdPmqDuPyyl1OlonE6np61WlErqUiEWYFel5PCdXaidguIlD/1r4f65+rOV6lkFvNv0IfbKRolWJZhOF2JjzSJ0SkNheohOl0/yE/n3BMs9jFLSSjAAA==%27/%3E%3C/svg%3E)" src="img/w/f/a-pult-1200.webp" srcset="img/w/f/a-pult-800.webp 800w, img/w/f/a-pult-1200.webp 1200w, img/w/f/a-pult-1800.webp 1800w" sizes="(max-width: 760px) 120vw, min(118vh, 1140px)" alt="Celý pult prodejny: maso ve vitríně, uzené nahoře a vánoční výzdoba" width="1800" height="1013" loading="lazy" decoding="async"></picture><span class="arc__no">1</span><span class="arc__cap" aria-hidden="true">Dobrý den!</span></button>
+        <button class="arc" type="button" data-cur="Zvětšit" aria-label="Zvětšit fotku 2 ze 7" aria-haspopup="dialog" data-big="img/w/f/a-maso" data-w="1200,1800,2400"><picture><source type="image/avif" srcset="img/w/f/a-maso-800.avif 800w, img/w/f/a-maso-1200.avif 1200w, img/w/f/a-maso-1800.avif 1800w" sizes="(max-width: 760px) 120vw, min(118vh, 1140px)"><img class="lq" data-lq="a-maso" style="--lq:url(data:image/svg+xml,%3Csvg%20xmlns=%27http://www.w3.org/2000/svg%27%20viewBox=%270%200%2024%2014%27%20preserveAspectRatio=%27none%27%3E%3Cfilter%20id=%27b%27%20x=%270%27%20y=%270%27%20width=%271%27%20height=%271%27%20color-interpolation-filters=%27sRGB%27%3E%3CfeGaussianBlur%20stdDeviation=%271.1%27/%3E%3CfeComponentTransfer%3E%3CfeFuncA%20type=%27discrete%27%20tableValues=%271%201%27/%3E%3C/feComponentTransfer%3E%3C/filter%3E%3Cimage%20width=%2724%27%20height=%2714%27%20preserveAspectRatio=%27none%27%20filter=%27url%28%23b%29%27%20href=%27data:image/webp;base64,UklGRq4AAABXRUJQVlA4IKIAAAAQBACdASoYAA4APtFUo0uoJKMhsAgBABoJbAAAW+JGN1pSGPUNnuNqAAD+7xmCj8cVPMGDH3/qb0gTv6ADH5DLEznld4GPMzo3SxIfQQw2Vc/Yf/brspZHVgwHo4wpz0U3ISTGrhXWCWskZFzadvYc2XssevvKgKuDvxyorg+HlE23oN7sm83zoqbcPLpIO8GUHN06gfILmNcNCLWDcQIAAAA=%27/%3E%3C/svg%3E)" src="img/w/f/a-maso-1200.webp" srcset="img/w/f/a-maso-800.webp 800w, img/w/f/a-maso-1200.webp 1200w, img/w/f/a-maso-1800.webp 1800w" sizes="(max-width: 760px) 120vw, min(118vh, 1140px)" alt="Krkovice, mleté a hovězí v chladicím pultu" width="1800" height="1013" loading="lazy" decoding="async"></picture><span class="arc__no">2</span><span class="arc__cap" aria-hidden="true">Co to bude?</span></button>
+        <button class="arc" type="button" data-cur="Zvětšit" aria-label="Zvětšit fotku 3 ze 7" aria-haspopup="dialog" data-big="img/w/f/a-vaha" data-w="1200,1800,2400"><picture><source type="image/avif" srcset="img/w/f/a-vaha-800.avif 800w, img/w/f/a-vaha-1200.avif 1200w, img/w/f/a-vaha-1800.avif 1800w" sizes="(max-width: 760px) 120vw, min(118vh, 1140px)"><img class="lq" data-lq="a-vaha" style="--lq:url(data:image/svg+xml,%3Csvg%20xmlns=%27http://www.w3.org/2000/svg%27%20viewBox=%270%200%2024%2014%27%20preserveAspectRatio=%27none%27%3E%3Cfilter%20id=%27b%27%20x=%270%27%20y=%270%27%20width=%271%27%20height=%271%27%20color-interpolation-filters=%27sRGB%27%3E%3CfeGaussianBlur%20stdDeviation=%271.1%27/%3E%3CfeComponentTransfer%3E%3CfeFuncA%20type=%27discrete%27%20tableValues=%271%201%27/%3E%3C/feComponentTransfer%3E%3C/filter%3E%3Cimage%20width=%2724%27%20height=%2714%27%20preserveAspectRatio=%27none%27%20filter=%27url%28%23b%29%27%20href=%27data:image/webp;base64,UklGRrYAAABXRUJQVlA4IKoAAACQBACdASoYAA4APtFUo0uoJKMhsAgBABoJagDCmuAH4AN4GtpVx+YfKsYfUw4A/un/+w1Lr5BLOaEoJRDB69M/kDNSmRkK9Vx7FS6MVHrvlXdjdG0Tpyc0QbObMXAZPfykZio+y5UH4V0YFUNmy65oimGpg9yx+aNJ9m80KsQvNuYMm5PPdPs8tAgzY43E3XYCTaVj21pwyKU1LgrdGhwsOoT9bVv1UYNIAA==%27/%3E%3C/svg%3E)" src="img/w/f/a-vaha-1200.webp" srcset="img/w/f/a-vaha-800.webp 800w, img/w/f/a-vaha-1200.webp 1200w, img/w/f/a-vaha-1800.webp 1800w" sizes="(max-width: 760px) 120vw, min(118vh, 1140px)" alt="Vepřový bůček, krkovice a panenky u váhy v pultu" width="1800" height="1013" loading="lazy" decoding="async"></picture><span class="arc__no">3</span><span class="arc__cap" aria-hidden="true">Kolik deka?</span></button>
+        <button class="arc" type="button" data-cur="Zvětšit" aria-label="Zvětšit fotku 4 ze 7" aria-haspopup="dialog" data-big="img/w/f/a-sunka" data-w="1200,1800,2400"><picture><source type="image/avif" srcset="img/w/f/a-sunka-800.avif 800w, img/w/f/a-sunka-1200.avif 1200w, img/w/f/a-sunka-1800.avif 1800w" sizes="(max-width: 760px) 120vw, min(118vh, 1140px)"><img class="lq" data-lq="a-sunka" style="--lq:url(data:image/svg+xml,%3Csvg%20xmlns=%27http://www.w3.org/2000/svg%27%20viewBox=%270%200%2024%2014%27%20preserveAspectRatio=%27none%27%3E%3Cfilter%20id=%27b%27%20x=%270%27%20y=%270%27%20width=%271%27%20height=%271%27%20color-interpolation-filters=%27sRGB%27%3E%3CfeGaussianBlur%20stdDeviation=%271.1%27/%3E%3CfeComponentTransfer%3E%3CfeFuncA%20type=%27discrete%27%20tableValues=%271%201%27/%3E%3C/feComponentTransfer%3E%3C/filter%3E%3Cimage%20width=%2724%27%20height=%2714%27%20preserveAspectRatio=%27none%27%20filter=%27url%28%23b%29%27%20href=%27data:image/webp;base64,UklGRsgAAABXRUJQVlA4ILwAAACQBACdASoYAA4APtFUo0uoJKMhsAgBABoJbACdL1AVgwtj5w3OT5TwJS618LAA/s9Ym+q9KjmC5RDnWjbcy9DzJN4JS8n+BYOQm0ecNbqd2ZMSQ26Kgy2V7rM+JqtY0CcwGUkGwe/+9lafDGh1YX5KkkC44Tg6T+3Wtv9o0Q7/wW+srnn4dV/l/V2nORXRTqyOxZE3IrDP2LyTXMeumDYYsyk+8rYDqqYWJG7uY9G6xHG46ol1SasXpAAAAA==%27/%3E%3C/svg%3E)" src="img/w/f/a-sunka-1200.webp" srcset="img/w/f/a-sunka-800.webp 800w, img/w/f/a-sunka-1200.webp 1200w, img/w/f/a-sunka-1800.webp 1800w" sizes="(max-width: 760px) 120vw, min(118vh, 1140px)" alt="Šunka s černým prasátkem a jitrnice, za nimi visí salámy a uzené maso" width="1800" height="1013" loading="lazy" decoding="async"></picture><span class="arc__no">4</span><span class="arc__cap" aria-hidden="true">Nakrájet?</span></button>
+        <button class="arc" type="button" data-cur="Zvětšit" aria-label="Zvětšit fotku 5 ze 7" aria-haspopup="dialog" data-big="img/w/f/a-uzene" data-w="1200,1800,2400"><picture><source type="image/avif" srcset="img/w/f/a-uzene-800.avif 800w, img/w/f/a-uzene-1200.avif 1200w, img/w/f/a-uzene-1800.avif 1800w" sizes="(max-width: 760px) 120vw, min(118vh, 1140px)"><img class="lq" data-lq="a-uzene" style="--lq:url(data:image/svg+xml,%3Csvg%20xmlns=%27http://www.w3.org/2000/svg%27%20viewBox=%270%200%2024%2014%27%20preserveAspectRatio=%27none%27%3E%3Cfilter%20id=%27b%27%20x=%270%27%20y=%270%27%20width=%271%27%20height=%271%27%20color-interpolation-filters=%27sRGB%27%3E%3CfeGaussianBlur%20stdDeviation=%271.1%27/%3E%3CfeComponentTransfer%3E%3CfeFuncA%20type=%27discrete%27%20tableValues=%271%201%27/%3E%3C/feComponentTransfer%3E%3C/filter%3E%3Cimage%20width=%2724%27%20height=%2714%27%20preserveAspectRatio=%27none%27%20filter=%27url%28%23b%29%27%20href=%27data:image/webp;base64,UklGRtAAAABXRUJQVlA4IMQAAACQBACdASoYAA4APtFUo0uoJKMhsAgBABoJbACdL46agJmcXSgCS3rgci544+AA/qpNS//T/NyCb1oGJZvy4YdfK3XPfX94rzePl3WMuMPoKzPoK77A990UOa0ICMCnek/hbRn6HifEEVeYfeRLTFj/rzEWufqKnSVv+LnhbJt/8b4j8KYszV5ZhZAD2rJbMbN7cloN5yLPbxRomz7DeuS2Ugp0hSxaoMj1NooDcSXckR6KGNIzRVWAVgg/KxAxGSqcAAAA%27/%3E%3C/svg%3E)" src="img/w/f/a-uzene-1200.webp" srcset="img/w/f/a-uzene-800.webp 800w, img/w/f/a-uzene-1200.webp 1200w, img/w/f/a-uzene-1800.webp 1800w" sizes="(max-width: 760px) 120vw, min(118vh, 1140px)" alt="Uzená žebra a uzené maso na pultu, za nimi výloha s logem býka" width="1800" height="1013" loading="lazy" decoding="async"></picture><span class="arc__no">5</span><span class="arc__cap" aria-hidden="true">Něco uzeného?</span></button>
+        <button class="arc" type="button" data-cur="Zvětšit" aria-label="Zvětšit fotku 6 ze 7" aria-haspopup="dialog" data-big="img/w/f/a-chleba" data-w="900,1200,1600"><picture><source type="image/avif" srcset="img/w/f/a-chleba-600.avif 600w, img/w/f/a-chleba-900.avif 900w, img/w/f/a-chleba-1200.avif 1200w" sizes="(max-width: 760px) 78vw, 46vw"><img class="lq" data-lq="a-chleba" style="--lq:url(data:image/svg+xml,%3Csvg%20xmlns=%27http://www.w3.org/2000/svg%27%20viewBox=%270%200%2024%2036%27%20preserveAspectRatio=%27none%27%3E%3Cfilter%20id=%27b%27%20x=%270%27%20y=%270%27%20width=%271%27%20height=%271%27%20color-interpolation-filters=%27sRGB%27%3E%3CfeGaussianBlur%20stdDeviation=%271.1%27/%3E%3CfeComponentTransfer%3E%3CfeFuncA%20type=%27discrete%27%20tableValues=%271%201%27/%3E%3C/feComponentTransfer%3E%3C/filter%3E%3Cimage%20width=%2724%27%20height=%2736%27%20preserveAspectRatio=%27none%27%20filter=%27url%28%23b%29%27%20href=%27data:image/webp;base64,UklGRmYBAABXRUJQVlA4IFoBAABwBwCdASoYACQAPtFeqU+oJKOiKrgIAQAaCWQAuK223GBpXJnvk3QvdYn43eIenKBLjQJlFQuIpRySVxQjvIXuG0LiAAD+eOJ7O4KEmKHS9U8SJctyFI/8j1vdEjoGECntklHgyANiogh1V7mJSTF2lQ+ubnvfdmsOHeZ4RqOaWP8BhKHIEJvJLGQ2B9Sal+jo4LRQUWw4HONE1ExvFN7Mn4letEc9fnQW+plnhjV3RZ3RhkqHPNU2rQ6mNHZQOvr/hpikRskqfqG2RrlP0w4juMSd+F9DPs3cGFQ+tEJ4W9cOFwCUCzh7UkAp/5XOSOAut+WJLPSFLrIwqtkUJ3QGAeFeXKUTwV0pMfUOJok96P90wk73rk8YBcCpiA639Ed1b1k1VPZjq5N/xtuQBdJvgnwuU2q0fxb0SvGfRg212Rj0plBOTj1sTcBZsh7fTqBsQwwsm7BAAAAA%27/%3E%3C/svg%3E)" src="img/w/f/a-chleba-900.webp" srcset="img/w/f/a-chleba-600.webp 600w, img/w/f/a-chleba-900.webp 900w, img/w/f/a-chleba-1200.webp 1200w" sizes="(max-width: 760px) 78vw, 46vw" alt="Chléb a pečivo pod velkou fotkou krávy na pastvě" width="900" height="1344" loading="lazy" decoding="async"></picture><span class="arc__no">6</span><span class="arc__cap" aria-hidden="true">Ještě něco?</span></button>
+        <button class="arc" type="button" data-cur="Zvětšit" aria-label="Zvětšit fotku 7 ze 7" aria-haspopup="dialog" data-big="img/w/f/a-dekujeme" data-w="1200,1800,2400"><picture><source type="image/avif" srcset="img/w/f/a-dekujeme-800.avif 800w, img/w/f/a-dekujeme-1200.avif 1200w, img/w/f/a-dekujeme-1800.avif 1800w" sizes="(max-width: 760px) 120vw, min(118vh, 1140px)"><img class="lq" data-lq="a-dekujeme" style="--lq:url(data:image/svg+xml,%3Csvg%20xmlns=%27http://www.w3.org/2000/svg%27%20viewBox=%270%200%2024%2014%27%20preserveAspectRatio=%27none%27%3E%3Cfilter%20id=%27b%27%20x=%270%27%20y=%270%27%20width=%271%27%20height=%271%27%20color-interpolation-filters=%27sRGB%27%3E%3CfeGaussianBlur%20stdDeviation=%271.1%27/%3E%3CfeComponentTransfer%3E%3CfeFuncA%20type=%27discrete%27%20tableValues=%271%201%27/%3E%3C/feComponentTransfer%3E%3C/filter%3E%3Cimage%20width=%2724%27%20height=%2714%27%20preserveAspectRatio=%27none%27%20filter=%27url%28%23b%29%27%20href=%27data:image/webp;base64,UklGRroAAABXRUJQVlA4IK4AAABQBACdASoYAA4APtFUo0uoJKMhsAgBABoJagCdIExCrYCdZ96RLEVgHxBYAP7mlhug33W734IT6mMtNMZefeYBmaZ59pv5Vr9Z+fCgnbizNZXCCzm/CoXXhbFig5yebX1fiuthS3PL5eulhDfl1Vp1usuPpYSMNxrWSU+U8z6ZvxA8LS7QagNpe9QbCxZ3j5FydU5yk7AI3aB+2f8e2PxZWbrkpdinZppJ6HWC4AA=%27/%3E%3C/svg%3E)" src="img/w/f/a-dekujeme-1200.webp" srcset="img/w/f/a-dekujeme-800.webp 800w, img/w/f/a-dekujeme-1200.webp 1200w, img/w/f/a-dekujeme-1800.webp 1800w" sizes="(max-width: 760px) 120vw, min(118vh, 1140px)" alt="Prodejna s tabulí, na které řezníci děkují zákazníkům za 25 let přízně" width="1800" height="1013" loading="lazy" decoding="async"></picture><span class="arc__no">7</span><span class="arc__cap" aria-hidden="true">Tak zase příště!</span></button>
       </div>
       <div class="arcade__foot">
-        <span class="arcade__count" id="arcCount">01 / 06</span>
+        <span class="arcade__count" id="arcCount">01 / 07</span>
         <div class="arcade__nav">
           <button type="button" id="arcPrev" aria-label="Předchozí fotka"><svg viewBox="0 0 20 20" fill="none"><path d="M16 10H4m5-5-5 5 5 5" stroke="currentColor" stroke-width="1.6"/></svg></button>
           <button type="button" id="arcNext" aria-label="Další fotka"><svg viewBox="0 0 20 20" fill="none"><path d="M4 10h12m-5-5 5 5-5 5" stroke="currentColor" stroke-width="1.6"/></svg></button>
@@ -438,12 +446,14 @@
        Pěší trasa z metra je spočítaná z OSM: od vchodu E3 stanice Vltavská 476 m, tedy asi 6 minut. -->
   <section class="visit" id="kontakt" aria-labelledby="k-h">
     <div class="wrap">
-      <div class="sec-head">
+      <div class="sec-head visit__head">
         <div>
           <p class="eyebrow rv"><b>06</b> Kontakt</p>
           <h2 id="k-h" class="split"><span class="ln"><span>Přijďte</span></span> <span class="ln"><span>k pultu.</span></span></h2>
+          <p class="lead rv">Pár kroků od Strossmayerova náměstí. Tramvaj vám zastaví skoro u&nbsp;dveří.</p>
         </div>
-        <p class="lead rv">Pár kroků od Strossmayerova náměstí. Tramvaj vám zastaví skoro u&nbsp;dveří.</p>
+        <!-- výloha z ulice, ať prodejnu poznáte -->
+        <div class="front wipe ph"><picture><source type="image/avif" srcset="img/w/f/vyloha-640.avif 640w, img/w/f/vyloha-960.avif 960w, img/w/f/vyloha-1400.avif 1400w" sizes="(max-width: 760px) 92vw, 46vw"><img class="lq" data-lq="vyloha" style="--lq:url(data:image/svg+xml,%3Csvg%20xmlns=%27http://www.w3.org/2000/svg%27%20viewBox=%270%200%2024%2017%27%20preserveAspectRatio=%27none%27%3E%3Cfilter%20id=%27b%27%20x=%270%27%20y=%270%27%20width=%271%27%20height=%271%27%20color-interpolation-filters=%27sRGB%27%3E%3CfeGaussianBlur%20stdDeviation=%271.1%27/%3E%3CfeComponentTransfer%3E%3CfeFuncA%20type=%27discrete%27%20tableValues=%271%201%27/%3E%3C/feComponentTransfer%3E%3C/filter%3E%3Cimage%20width=%2724%27%20height=%2717%27%20preserveAspectRatio=%27none%27%20filter=%27url%28%23b%29%27%20href=%27data:image/webp;base64,UklGRrgAAABXRUJQVlA4IKwAAAAwBQCdASoYABEAPtFap04oJSOiKAqpABoJZQCdM2QBqmhGqnG3l6ThrvfvlPOE8up2gAD+pnDq0Ovo33CrAeGzJKLllZJposhT4y9Ep7T5mkgdbYDg6/EC4fzRnIhlS+S/VAPMS4Nn1ALrIXJoOTadHiBz9gmx2O8IxVuuJcLDC1B5E+dUPZSwDmkZ9swN42953SIqlYOQs+gibZe6Ac2sBY1GKtZQKOVfXoAA%27/%3E%3C/svg%3E)" data-par=".05" src="img/w/f/vyloha-960.webp" srcset="img/w/f/vyloha-640.webp 640w, img/w/f/vyloha-960.webp 960w, img/w/f/vyloha-1400.webp 1400w" sizes="(max-width: 760px) 92vw, 46vw" alt="Výloha Řeznictví Ve Výklenku z ulice Milady Horákové s červeným nápisem a býkem" width="960" height="693" loading="lazy" decoding="async"></picture></div>
       </div>
       <div class="visit__map rv">
         <div class="map" id="map">
@@ -469,8 +479,8 @@
       <div class="visit__grid rv">
         <div>
           <h3>Prodejna</h3>
-          <p class="addr"><a class="ulink" href="https://mapy.cz/zakladni?q=Milady%20Hor%C3%A1kov%C3%A9%20689%2F6%2C%20Praha%207">Milady Horákové&nbsp;689/6<br>Praha&nbsp;7</a></p>
-          <a class="status" href="https://mapy.cz/zakladni?q=Milady%20Hor%C3%A1kov%C3%A9%20689%2F6%2C%20Praha%207" data-status><i></i><span>Otevírací doba</span></a>
+          <p class="addr"><a class="ulink" href="https://mapy.cz/zakladni?q=Milady%20Hor%C3%A1kov%C3%A9%20689%2F6%2C%20Praha%207" target="_blank" rel="noopener">Milady Horákové&nbsp;689/6<br>Praha&nbsp;7</a></p>
+          <a class="status" href="https://mapy.cz/zakladni?q=Milady%20Hor%C3%A1kov%C3%A9%20689%2F6%2C%20Praha%207" target="_blank" rel="noopener" data-status><i></i><span>Otevírací doba</span></a>
         </div>
         <div>
           <h3>Otevírací doba</h3>
@@ -492,7 +502,7 @@
       <div class="visit__cta rv">
         <a class="btn" href="tel:+420603311849" data-magnet>Zavolat 603 311 849 <svg viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M4 10h12m-5-5 5 5-5 5" stroke="currentColor" stroke-width="1.6"/></svg></a>
         <a class="btn btn--ghost" href="kontakt.vcf" download="Reznictvi-Ve-Vyklenku.vcf"><svg viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M10 3v9m0 0-3.5-3.5M10 12l3.5-3.5M4 14v2.5h12V14" stroke="currentColor" stroke-width="1.6"/></svg>Uložit kontakt</a>
-        <a class="btn btn--ghost" href="https://mapy.cz/zakladni?q=Milady%20Hor%C3%A1kov%C3%A9%20689%2F6%2C%20Praha%207">Navigovat na Mapy.cz</a>
+        <a class="btn btn--ghost" href="https://mapy.cz/zakladni?q=Milady%20Hor%C3%A1kov%C3%A9%20689%2F6%2C%20Praha%207" target="_blank" rel="noopener">Navigovat na Mapy.cz</a>
         <a class="btn btn--ghost" href="https://search.google.com/local/writereview?placeid=ChIJFcjcNcaUC0cRk3D17IBNOx0" target="_blank" rel="noopener"><span class="gstar" aria-hidden="true">★</span> Ohodnotit na Googlu</a>
       </div>
     </div>
@@ -507,7 +517,7 @@
       <span>© 2026 Řeznictví Ve Výklenku</span>
       <a class="foot__top" href="#top">Nahoru <span aria-hidden="true">↑</span></a>
     </div>
-    <p class="foot__credit">Ilustrační fotografie masa a uzenin: Unsplash. Fotografie jídel a surovin v plánovači jsou ilustrační.</p>
+    <p class="foot__credit">Ilustrační fotografie masa: Unsplash. Fotografie jídel a surovin v plánovači jsou ilustrační.</p>
   </div>
   <p class="foot__word" aria-hidden="true" id="footWord">Ve Výklenku</p>
 </footer>
@@ -534,6 +544,23 @@
   </div>
 </dialog>
 <!-- recept: suroviny, postup s minutkami, vaření krok za krokem; obsah skládá js/skladba.js -->
+<!-- prodejna: fotky přes celou obrazovku; obsah skládá js/site.js z oblouků v #arcade -->
+<dialog class="lb" id="lb" aria-label="Fotky z prodejny">
+  <div class="lb__top">
+    <span class="lb__count" id="lbCount" aria-live="polite">01 / 07</span>
+    <button class="lb__x" type="button" id="lbX" aria-label="Zavřít fotky"><svg viewBox="0 0 20 20" fill="none"><path d="m5 5 10 10M15 5 5 15" stroke="currentColor" stroke-width="1.6"/></svg></button>
+  </div>
+  <div class="lb__stage" id="lbStage"></div>
+  <div class="lb__foot">
+    <span class="lb__cap" id="lbCap" aria-hidden="true"></span>
+    <div class="lb__dots" id="lbDots"></div>
+    <div class="lb__nav">
+      <button type="button" id="lbPrev" aria-label="Předchozí fotka"><svg viewBox="0 0 20 20" fill="none"><path d="M16 10H4m5-5-5 5 5 5" stroke="currentColor" stroke-width="1.6"/></svg></button>
+      <button type="button" id="lbNext" aria-label="Další fotka"><svg viewBox="0 0 20 20" fill="none"><path d="M4 10h12m-5-5 5 5-5 5" stroke="currentColor" stroke-width="1.6"/></svg></button>
+    </div>
+  </div>
+</dialog>
+
 <dialog class="rcp" id="recipe" aria-labelledby="rcpT">
   <form method="dialog" class="rcp__x"><button type="submit" aria-label="Zavřít recept">×</button></form>
   <div class="rcp__scroll" id="rcpScroll" tabindex="-1" autofocus></div>
@@ -554,7 +581,7 @@
 
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
-<script src="js/site.js?v=50" defer></script>
+<script src="js/site.js?v=54" defer></script>
 <script src="js/burger-art.js?v=50" defer></script>
 <script src="js/recepty.js?v=50" defer></script>
 <script src="js/skladba.js?v=50" defer></script>

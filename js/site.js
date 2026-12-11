@@ -14,6 +14,9 @@
   const toast = msg => { const d = document.querySelector('dialog[open]') || document.body; if (toastEl.parentNode !== d) d.append(toastEl); toastEl.textContent = msg; toastEl.classList.add('on'); clearTimeout(toastT); toastT = setTimeout(() => toastEl.classList.remove('on'), 2600); };
   window.VV = { $, $$, reduce, toast, isPhone };
 
+  /* odkazy mimo web (mapy, Google, …) vždy do nové záložky, ať návštěvník neztratí stránku */
+  $$('a[href^="http"]').forEach(a => { if (a.host !== location.host && !a.target) { a.target = '_blank'; a.rel = 'noopener'; } });
+
   /* ---------- otevřeno / zavřeno podle pražského času ---------- */
   const now = () => {
     const p = new Intl.DateTimeFormat('en-GB', { timeZone: 'Europe/Prague', weekday: 'short', hour: '2-digit', minute: '2-digit', hour12: false }).formatToParts(new Date());
@@ -85,6 +88,14 @@
   const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); } }), { rootMargin: '0px 0px -10% 0px' });
   $$('.rv, .split, .tags, .wipe').forEach(el => io.observe(el));
 
+  /* ---------- skutečné fotky: po načtení se rozmazaný náhled doostří ---------- */
+  $$('img.lq').forEach(im => {
+    const ok = () => im.classList.add('ok');
+    if (im.complete && im.naturalWidth) ok();
+    else { im.addEventListener('load', ok, { once: true }); im.addEventListener('error', ok, { once: true }); }
+  });
+  const parEls = $$('[data-par], [data-par-box]');
+
   /* ---------- aktivní položka v navigaci ---------- */
   const navLinks = $$('.nav__links a');
   const secIO = new IntersectionObserver(es => es.forEach(e => {
@@ -142,7 +153,7 @@
 
   /* ---------- prodejna: podloubí ---------- */
   const arcade = $('#arcade'), arcs = $$('.arc', arcade), arcCount = $('#arcCount');
-  let arcI = 0;
+  let arcI = 0, arcHold = false; /* po zavření fotek nechá otevřenou poslední, dokud se myš nepohne */
   const paintArcCount = i => arcCount.textContent = String(i + 1).padStart(2, '0') + ' / ' + String(arcs.length).padStart(2, '0');
   function setArc(i) {
     arcI = (i + arcs.length) % arcs.length;
@@ -150,10 +161,13 @@
     paintArcCount(arcI);
   }
   arcs.forEach((a, i) => {
-    a.addEventListener('click', () => { if (isPhone()) a.scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'nearest' }); else setArc(i); });
-    if (canHover) a.addEventListener('mouseenter', () => { if (!isPhone()) setArc(i); });
+    /* klik na otevřený oblouk (na mobilu na kterýkoli) ukáže fotku přes celou obrazovku */
+    a.addEventListener('click', () => { if (!isPhone() && !a.classList.contains('on')) setArc(i); else lbOpen(i); });
+    a.insertAdjacentHTML('beforeend', '<span class="arc__zoom" aria-hidden="true"><svg viewBox="0 0 20 20" fill="none"><path d="M12 3h5v5M8 17H3v-5M17 3l-6 6M3 17l6-6" stroke="currentColor" stroke-width="1.6"/></svg></span>');
+    if (canHover) a.addEventListener('mouseenter', () => { if (!isPhone() && !arcHold) setArc(i); });
     a.addEventListener('focus', () => { if (!isPhone()) setArc(i); });
   });
+  if (canHover) arcade.addEventListener('mousemove', e => { if (arcHold && (e.movementX || e.movementY)) { arcHold = false; const a = e.target.closest('.arc'); if (a && !isPhone()) setArc(arcs.indexOf(a)); } });
   $('#arcPrev').addEventListener('click', () => setArc(arcI - 1));
   $('#arcNext').addEventListener('click', () => setArc(arcI + 1));
   arcade.addEventListener('scroll', () => {
@@ -167,6 +181,81 @@
     if (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft') return;
     e.preventDefault(); setArc(arcI + (e.key === 'ArrowRight' ? 1 : -1)); arcs[arcI].focus();
   });
+
+  /* ---------- prodejna: fotky přes celou obrazovku ---------- */
+  const lb = $('#lb'), lbStage = $('#lbStage'), lbCount = $('#lbCount'), lbCap = $('#lbCap'), lbDots = $('#lbDots');
+  let lbI = 0, lbWheel = 0;
+  const pad2 = n => String(n).padStart(2, '0');
+  const lbSet = (a, ext) => a.dataset.w.split(',').map(w => `${a.dataset.big}-${w}.${ext} ${w}w`).join(', ');
+  const lbPic = a => {
+    const src = $('img', a), pic = document.createElement('picture'), im = new Image();
+    pic.innerHTML = `<source type="image/avif" sizes="(max-width: 760px) 100vw, 92vw" srcset="${lbSet(a, 'avif')}">`;
+    im.className = 'lq lb__img'; im.style.cssText = src.style.cssText; im.alt = src.alt; im.decoding = 'async';
+    im.width = +src.getAttribute('width'); im.height = +src.getAttribute('height');
+    im.sizes = "(max-width: 760px) 100vw, 92vw"; im.srcset = lbSet(a, 'webp'); im.src = `${a.dataset.big}-${a.dataset.w.split(',')[0]}.webp`;
+    pic.append(im);
+    return pic;
+  };
+  lbDots.innerHTML = arcs.map((_, k) => `<button type="button" aria-label="Fotka ${k + 1}"></button>`).join('');
+  const lbDot = $$('button', lbDots);
+  lbDot.forEach((d, k) => d.addEventListener('click', () => lbShow(k, k > lbI ? 1 : -1)));
+  function lbShow(i, dir = 0, first = false) {
+    lbI = (i + arcs.length) % arcs.length;
+    const a = arcs[lbI], pic = lbPic(a), im = $('img', pic);
+    im.style.setProperty('--dx', dir * 56 + 'px');
+    if (first) im.classList.add('open');
+    const ok = () => im.classList.add('ok');
+    im.addEventListener('load', ok, { once: true }); im.addEventListener('error', ok, { once: true });
+    $$('.lb__img:not(.out)', lbStage).forEach(old => {
+      old.style.setProperty('--dx', dir * 56 + 'px'); old.classList.add('out');
+      const gone = () => old.closest('picture').remove();
+      if (reduce) gone(); else { old.addEventListener('animationend', gone, { once: true }); setTimeout(gone, 700); }
+    });
+    lbStage.append(pic);
+    if (im.complete && im.naturalWidth) ok();
+    lbCount.textContent = pad2(lbI + 1) + ' / ' + pad2(arcs.length);
+    lbCap.innerHTML = ''; const t = document.createElement('span'); t.textContent = $('.arc__cap', a).textContent; lbCap.append(t);
+    lbDot.forEach((d, k) => d.setAttribute('aria-current', k === lbI));
+    [lbI + 1, lbI - 1].forEach(k => lbPic(arcs[(k + arcs.length) % arcs.length])); /* sousední fotky se načtou dopředu */
+  }
+  function lbOpen(i) {
+    lbStage.innerHTML = ''; lb.classList.remove('bye');
+    lb.showModal(); lbShow(i, 0, true); $('#lbNext').focus({ preventScroll: true });
+  }
+  function lbClose() {
+    if (!lb.open || lb.classList.contains('bye')) return;
+    if (reduce) { lb.close(); return; }
+    lb.classList.add('bye'); setTimeout(() => lb.close(), 320);
+  }
+  lb.addEventListener('close', () => {
+    lb.classList.remove('bye'); lbStage.innerHTML = '';
+    if (isPhone()) arcs[lbI].scrollIntoView({ inline: 'center', block: 'nearest' }); else { arcHold = true; setArc(lbI); arcs[lbI].focus({ preventScroll: true }); }
+  });
+  lb.addEventListener('cancel', e => { e.preventDefault(); lbClose(); });
+  $('#lbX').addEventListener('click', lbClose);
+  $('#lbPrev').addEventListener('click', () => lbShow(lbI - 1, -1));
+  $('#lbNext').addEventListener('click', () => lbShow(lbI + 1, 1));
+  lb.addEventListener('keydown', e => {
+    if (e.key === 'ArrowRight') { e.preventDefault(); lbShow(lbI + 1, 1); }
+    if (e.key === 'ArrowLeft') { e.preventDefault(); lbShow(lbI - 1, -1); }
+  });
+  /* stránka pod oknem se nehýbe; vodorovné gesto na touchpadu listuje */
+  lb.addEventListener('wheel', e => {
+    e.preventDefault();
+    if (Math.abs(e.deltaX) > 24 && Math.abs(e.deltaX) > Math.abs(e.deltaY) && performance.now() - lbWheel > 650) {
+      lbWheel = performance.now(); const d = e.deltaX > 0 ? 1 : -1; lbShow(lbI + d, d);
+    }
+  }, { passive: false });
+  /* tah prstem listuje, klepnutí mimo fotku zavře */
+  let px = 0, py = 0, pOn = false;
+  lbStage.addEventListener('pointerdown', e => { px = e.clientX; py = e.clientY; pOn = true; });
+  lbStage.addEventListener('pointerup', e => {
+    if (!pOn) return; pOn = false;
+    const dx = e.clientX - px, dy = e.clientY - py;
+    if (Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(dy)) { const d = dx < 0 ? 1 : -1; lbShow(lbI + d, d); }
+    else if (Math.abs(dx) < 8 && Math.abs(dy) < 8 && !e.target.closest('.lb__img')) lbClose();
+  });
+  lbStage.addEventListener('pointercancel', () => { pOn = false; });
 
   /* ---------- lidé: razítka ---------- */
   const stamps = $$('#stamps .stamp'), whoNm = $('#whoNm'), whoRole = $('#whoRole');
@@ -338,6 +427,15 @@
         const ke = 1 - Math.pow(1 - k, 3);
         cineSpans.forEach(s => { s.style.transform = `translate3d(${(+s.dataset.cine * (1 - ke) * 22).toFixed(2)}vw,0,0)`; s.style.opacity = ke.toFixed(3); });
       }
+    }
+
+    /* fotky: jemná paralaxa uvnitř rámečku, prasátko u uzenin plave nad obloukem */
+    if (!reduce) for (const el of parEls) {
+      const box = el.dataset.parBox ? el.parentElement : (el.closest('.ph') || el.parentElement);
+      const r = box.getBoundingClientRect();
+      if (r.bottom < -80 || r.top > vh + 80) continue;
+      const c = clamp((r.top + r.height / 2 - vh / 2) / (vh / 2 + r.height / 2), -1, 1);
+      el.style.translate = el.dataset.parBox ? `0 ${(c * +el.dataset.parBox * r.height).toFixed(1)}px` : `0 ${(-c * +el.dataset.par * 100).toFixed(2)}%`;
     }
 
     /* běžící pás */

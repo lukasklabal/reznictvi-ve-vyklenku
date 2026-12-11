@@ -117,8 +117,8 @@ def pages():
          "(h ? '#recept=b.' + h : '#skladba')")
 
 
-def shoot(mode, name):
-    """Vykreslí tools/og.html#mode do img/og/name.jpg."""
+def shoot(mode, name, folder=os.path.join('img', 'og')):
+    """Vykreslí tools/og.html#mode do img/og/name.jpg (nebo do jiné složky)."""
     tmp = tempfile.mkdtemp(prefix='og-')
     png = os.path.join(tmp, 'og.png')
     subprocess.run([CHROME, '--headless=new', '--disable-gpu', '--hide-scrollbars', '--no-first-run',
@@ -126,8 +126,8 @@ def shoot(mode, name):
                     '--window-size=1200,630', '--virtual-time-budget=9000', f'--screenshot={png}',
                     'file://' + os.path.join(ROOT, 'tools', 'og.html') + '#' + mode],
                    check=True, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
-    os.makedirs(os.path.join(ROOT, 'img', 'og'), exist_ok=True)
-    jpg = os.path.join(ROOT, 'img', 'og', name + '.jpg')
+    os.makedirs(os.path.join(ROOT, folder), exist_ok=True)
+    jpg = os.path.join(ROOT, folder, name + '.jpg')
     subprocess.run(['sips', '-s', 'format', 'jpeg', '-s', 'formatOptions', '84', png, '--out', jpg],
                    check=True, stdout=subprocess.DEVNULL)
     print(jpg.replace(ROOT + '/', ''), os.path.getsize(jpg) // 1024, 'kB')
@@ -136,6 +136,7 @@ def shoot(mode, name):
 if __name__ == '__main__':
     pages()
     if '--og' in sys.argv:
+        shoot('web', 'share', '.')
         shoot('burger', 'burger')
         shoot('seznam', 'seznam')
         for mid, _, _ in MEALS:

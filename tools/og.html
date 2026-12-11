@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <!-- Šablona náhledových obrázků do chatu (1200 × 630). Vykresluje ji tools/build_share.py --og
-     přes Chrome bez okna: og.html#burger, og.html#seznam, og.html#pozvanka-svickova, og.html#recept-gulas, og.html#recept-burger … -->
+     přes Chrome bez okna: og.html#web (share.jpg celého webu), og.html#burger, og.html#seznam, og.html#pozvanka-svickova, og.html#recept-gulas, og.html#recept-burger … -->
 <base href="../">
 <title>Náhled odkazu</title>
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,700..800&family=Inter:wght@500;600;700&family=Caveat:wght@700&display=block" rel="stylesheet">
@@ -19,6 +19,16 @@ html,body{width:1200px;height:630px;overflow:hidden;background:var(--ink);color:
 h1{margin-top:24px;font:800 86px/.94 "Bricolage Grotesque",sans-serif;letter-spacing:-.035em}
 .hand{display:block;margin-top:4px;font:700 116px/.84 Caveat,cursive;letter-spacing:0;color:var(--tag);transform:rotate(-4deg);transform-origin:0 50%}
 .sub{margin-top:30px;max-width:470px;font:500 24px/1.42 Inter,sans-serif;color:var(--bone-2)}
+
+/* web: skutečný pult prodejny přes celou plochu, text vlevo na ztmavení */
+#web .ph{position:absolute;left:-14%;bottom:-2%;width:132%;height:132%;object-fit:cover;object-position:50% 100%}
+#web .shade{position:absolute;inset:0;background:linear-gradient(90deg,rgba(14,12,11,.94) 0,rgba(14,12,11,.82) 34%,rgba(14,12,11,.28) 64%,rgba(14,12,11,0) 82%),linear-gradient(0deg,rgba(14,12,11,.7),rgba(14,12,11,0) 38%)}
+#web .txt{top:150px;width:620px}
+#web h1{font-size:104px;line-height:.9}
+#web h1 em{font-style:normal;color:var(--red)}
+#web .sub{margin-top:28px;max-width:500px}
+#web .where{position:absolute;left:72px;bottom:56px;display:flex;align-items:center;gap:12px;font:600 19px/1 Inter,sans-serif;color:var(--bone)}
+#web .where::before{content:"";width:10px;height:10px;border-radius:50%;background:var(--red);box-shadow:0 0 0 5px rgba(227,16,26,.25)}
 
 /* burger: trumfy pod textem, burger vpravo */
 #burger .txt{top:132px}
@@ -86,6 +96,18 @@ h1{margin-top:24px;font:800 86px/.94 "Bricolage Grotesque",sans-serif;letter-spa
 </style>
 </head>
 <body>
+
+<section class="og" id="web" hidden>
+  <img class="ph" src="img/w/f/pult-1920.webp" alt="">
+  <div class="shade"></div>
+  <img class="logo" src="img/logo-white.png" alt="">
+  <div class="txt">
+    <p class="k">Řeznictví · Praha 7</p>
+    <h1>Maso,<br>jak <em>má být.</em></h1>
+    <p class="sub">Maso z českých chovů a uzeniny<br>z&nbsp;půlky Evropy.</p>
+  </div>
+  <p class="where">Milady Horákové 689/6, Praha 7</p>
+</section>
 
 <section class="og" id="burger" hidden>
   <img class="logo" src="img/logo-white.png" alt="">
@@ -169,6 +191,7 @@ h1{margin-top:24px;font:800 86px/.94 "Bricolage Grotesque",sans-serif;letter-spa
     return;
   }
   if (mode === 'seznam') { document.getElementById('seznam').hidden = false; return; }
+  if (mode === 'web') { document.getElementById('web').hidden = false; return; }
   /* recept: první suroviny pro 4 osoby, stejné výpočty jako v plánovači */
   const NM = { svickova: 'Svíčková na smetaně', gulas: 'Hovězí guláš', rizek: 'Smažený řízek', steak: 'Steak z roštěné', gril: 'Grilovačka', tatarak: 'Tatarský biftek', kure: 'Pečená kuřecí stehna', licka: 'Hovězí líčka na víně' };
   const plf = (n, f) => f[n === 1 ? 0 : (n >= 2 && n <= 4 ? 1 : 2)];
