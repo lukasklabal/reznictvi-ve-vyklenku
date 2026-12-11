@@ -6,7 +6,7 @@
 :root{
   --ink:#0e0c0b; --ink-2:#161311; --ink-3:#221d1a; --ink-4:#2e2824;
   --bone:#f3eee6; --bone-2:rgba(var(--bone-rgb),.66); --bone-3:rgba(var(--bone-rgb),.16); --bone-4:rgba(var(--bone-rgb),.08);
-  --red:#e3101a; --red-deep:#b10c14;
+  --red:#e3101a; --red-deep:#b10c14; --pink:#ff7eb6;
   --tag:#f6d63a; --tag-ink:#1b1a17; --tag-t:#f6d63a;
   --bone-rgb:243,238,230; --ink-rgb:14,12,11;
   --tile:#f5f2ec; --tile-ink:#141210; --tile-muted:#6d6760;
@@ -150,7 +150,7 @@ body::after{content:"";position:fixed;inset:-50%;z-index:90;pointer-events:none;
 .hero.in .hero__word .ln>span{transform:none}
 .hero.in .hero__word .ln:nth-child(2)>span{transition-delay:.1s}
 .hero__name--out .hero__word{color:rgba(var(--bone-rgb),.1);-webkit-text-stroke:2px var(--bone);paint-order:stroke fill}
-.hero__kicker{position:absolute;left:50%;bottom:100%;z-index:4;margin:0 0 .2em;font:700 clamp(30px,3.6vw,58px)/1 var(--f-hand);color:var(--tag);white-space:nowrap;transform:translateX(-50%) translateX(-34vw) rotate(-5deg);opacity:0;transition:opacity .8s .5s}
+.hero__kicker{position:absolute;left:50%;bottom:100%;z-index:4;margin:0 0 .2em;font:700 clamp(30px,3.6vw,58px)/1 var(--f-hand);color:var(--pink);white-space:nowrap;transform:translateX(-50%) translateX(-34vw) rotate(-5deg);opacity:0;transition:opacity .8s .5s}
 .hero.in .hero__kicker{opacity:1}
 .hero__kicker svg{position:absolute;left:-4%;right:-4%;top:86%;width:108%;height:.34em;overflow:visible}
 .hero__kicker path{fill:none;stroke:currentColor;stroke-width:3;stroke-linecap:round;stroke-dasharray:240;stroke-dashoffset:240;transition:stroke-dashoffset 1s var(--ease) .9s}
@@ -849,9 +849,9 @@ body::after{content:"";position:fixed;inset:-50%;z-index:90;pointer-events:none;
 }
 :root[data-theme="light"] :is(.lb,.nav.photo,.hero__media,.hero__outwrap,.hero__end,.hero.over .hero__meta,.cine,.tool,.foot){--ink:#0e0c0b;--ink-2:#161311;--ink-3:#221d1a;--ink-4:#2e2824;--bone:#f3eee6;--bone-2:rgba(243,238,230,.66);--bone-3:rgba(243,238,230,.16);--bone-4:rgba(243,238,230,.08);--bone-rgb:243,238,230;--ink-rgb:14,12,11;--tag-t:#f6d63a;color:var(--bone)}
 :root[data-theme="light"] .foot{background:var(--ink)}
-/* Nápis „Řeznictví“ v úvodu: ve světlém režimu stojí na krémovém podkladu, žlutá by splynula, proto tmavší zlatá. */
-:root[data-theme="light"] .hero__kicker{color:#9a7000}
-:root[data-theme="light"] .hero__outwrap .hero__kicker{color:var(--tag)}
+/* Nápis „Řeznictví“ v úvodu: ve světlém režimu stojí na krémovém podkladu, světle růžová by splynula, proto sytější růžová. */
+:root[data-theme="light"] .hero__kicker{color:#c2185b}
+:root[data-theme="light"] .hero__outwrap .hero__kicker{color:var(--pink)}
 .mode{position:relative;flex:none;display:grid;place-items:center;width:40px;height:40px;border-radius:50%;background:rgba(var(--bone-rgb),.07);box-shadow:inset 0 0 0 1px var(--bone-3);color:var(--bone);transition:background .3s,transform .5s var(--spring)}
 .mode:hover{background:rgba(var(--bone-rgb),.14);transform:rotate(18deg)}
 .mode:active{transform:scale(.9)}
