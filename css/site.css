@@ -510,6 +510,7 @@ body::after{content:"";position:fixed;inset:-50%;z-index:90;pointer-events:none;
 .stamps{position:relative;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(14px,2vw,28px);max-width:560px;justify-self:end;width:100%}
 .stamp{position:relative;aspect-ratio:1;border-radius:50%;color:var(--bone-3);transition:transform .7s var(--spring),color .4s}
 .stamp:nth-child(2),.stamp:nth-child(4){transform:translateY(22%)}
+.stamp:nth-child(5):last-child{grid-column:1/-1;justify-self:center;width:calc(50% - clamp(7px,1vw,14px))}
 .stamp svg{position:absolute;inset:0;width:100%;height:100%;animation:spin 26s linear infinite;animation-play-state:paused}
 .stamp text{font:600 9.6px/1 var(--f-body);letter-spacing:.24em;text-transform:uppercase;fill:currentColor}
 .stamp__ph{position:absolute;inset:15%;border-radius:50%;overflow:hidden;background:var(--ink-3)}
@@ -1113,7 +1114,8 @@ a:hover>.gstar,a:hover>span>.gstar{transform:scale(1.14) rotate(-5deg)}
 
   .team{padding:96px 0}
   .who{min-height:0}
-  .stamps{grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;max-width:none;margin-top:8px}
+  .stamps{grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;max-width:none;margin-top:8px}
+  .stamp:nth-child(5):last-child{grid-column:auto;justify-self:stretch;width:auto}
   .stamp:nth-child(2),.stamp:nth-child(4){transform:translateY(14%)}
   .stamp:nth-child(2).on,.stamp:nth-child(4).on{transform:translateY(14%) scale(1.12)}
   .stamp.on{transform:scale(1.12)}
