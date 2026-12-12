@@ -73,7 +73,7 @@
       ['Cibule', .25, 'ks', ELSE],
       ['Česnek', 1, 'str', ELSE],
       ['Hořčice, kečup, worcester', 0, '', ELSE, 'na dochucení'],
-      ['Olej na topinky', 0, '', ELSE, 'trochu']] },
+      ['Vepřové sádlo na topinky', 0, '', SHOP, 'trochu']] },
     { id: 'kure', nm: 'Pečená kuřecí stehna', meat: 'drůbeží', sub: 'Stehna, kmín, brambory', items: [
       ['Kuřecí stehna', 300, 'g', SHOP],
       ['Koření na kuře, kmín', 0, '', SHOP, 'dle chuti'],

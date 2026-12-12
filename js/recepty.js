@@ -166,14 +166,14 @@ window.VVRecipes = {
       ['Worcesterová omáčka', 'pár kapek', '', 'e'],
       ['Kyselé okurky nebo kapary', 'podle chuti', '', 'e'],
       ['Česnek na topinky', 1, 'str', 'e'],
-      ['Olej na topinky', .5, 'lz', 'e']
+      ['Vepřové sádlo na topinky', .5, 'lz', 's']
     ],
     steps: [
       { h: 'Všechno studené', p: 'Maso nechte v lednici do poslední chvíle. Misku, ve které budete míchat, dejte na chvíli do mrazáku.' },
       { h: 'Nasekejte nožem', p: 'Odřízněte blány a šlachy. Maso nakrájejte ostrým nožem na plátky, pak na nudličky a nakonec nasekejte na drobné kostičky. Mlýnek maso zahřeje a rozmačká, od nože zůstane šťavnaté.' },
       { h: 'Cibule a okurky', p: 'Cibuli nebo šalotku nakrájejte co nejjemněji. Okurky nebo kapary nasekejte nadrobno.' },
       { h: 'Namíchejte', p: 'Maso smíchejte se žloutkem, cibulí, hořčicí, kečupem, paprikou a pár kapkami worcesteru. Osolte, opepřete a ochutnejte. Můžete taky všechno nechat zvlášť na talíři, ať si každý namíchá po svém.' },
-      { h: 'Topinky', p: 'Chléb osmažte na rozpáleném oleji dozlatova z obou stran.', min: 4 },
+      { h: 'Topinky', p: 'Chléb osmažte na rozpáleném sádle dozlatova z obou stran.', min: 4 },
       { h: 'Česnek a hned na stůl', p: 'Horké topinky potřete rozpůleným stroužkem česneku. Tatarák podávejte hned, dokud je maso studené.' }
     ],
     tip: 'Tatarák připravujte těsně před jídlem a snězte ho hned. Syrové maso ani žloutek nenechávejte stát v teple a na zítřek je neschovávejte.'
