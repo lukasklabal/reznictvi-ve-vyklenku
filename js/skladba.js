@@ -29,7 +29,7 @@
      ========================================================================== */
   const MEALS = [
     { id: 'svickova', nm: 'Svíčková na smetaně', meat: 'hovězí', sub: 'Hovězí zadní, smetanová omáčka, knedlík', items: [
-      ['Hovězí zadní nebo falešná svíčková', 180, 'g', SHOP],
+      ['Hovězí zadní nebo falešná svíčková', 300, 'g', SHOP],
       ['Slanina na prošpikování', 20, 'g', SHOP],
       ['Nové koření, bobkový list, celý pepř', 0, '', SHOP, 'dle chuti'],
       ['Kořenová zelenina (mrkev, celer, petržel)', 150, 'g', ELSE],
@@ -38,7 +38,7 @@
       ['Houskový knedlík', .25, 'ks', ELSE],
       ['Hořčice, citron, brusinky', 0, '', ELSE, 'na dochucení']] },
     { id: 'gulas', nm: 'Hovězí guláš', meat: 'hovězí', sub: 'Kližka, hodně cibule, paprika', items: [
-      ['Hovězí kližka', 200, 'g', SHOP],
+      ['Hovězí kližka', 300, 'g', SHOP],
       ['Sádlo', 15, 'g', SHOP],
       ['Mletá paprika, kmín, majoránka', 0, '', SHOP, 'dle chuti'],
       ['Chléb', 0, '', ASK, '1 bochník'],
@@ -46,7 +46,7 @@
       ['Česnek', 1, 'str', ELSE],
       ['Rajčatový protlak', 0, '', ELSE, '1 lžíce']] },
     { id: 'rizek', nm: 'Smažený řízek', meat: 'vepřové', sub: 'Kotleta, trojobal, brambory', items: [
-      ['Vepřová kotleta bez kosti nebo kýta', 180, 'g', SHOP],
+      ['Vepřová kotleta bez kosti nebo kýta', 300, 'g', SHOP],
       ['Sádlo na smažení', 50, 'g', SHOP],
       ['Vejce', .5, 'ks', ELSE],
       ['Hladká mouka', 20, 'g', ELSE],
@@ -54,13 +54,13 @@
       ['Brambory', 250, 'g', ELSE],
       ['Citron', 0, '', ELSE, '1 ks']] },
     { id: 'steak', nm: 'Steak z roštěné', meat: 'hovězí', sub: 'Roštěná, hrubá sůl, máslo', items: [
-      ['Hovězí roštěná', 250, 'g', SHOP],
+      ['Hovězí roštěná', 300, 'g', SHOP],
       ['Hrubá sůl a pepř', 0, '', SHOP, 'dle chuti'],
       ['Máslo', 15, 'g', ELSE],
       ['Česnek', 1, 'str', ELSE],
       ['Rozmarýn nebo tymián', 0, '', ELSE, '1 svazek']] },
     { id: 'gril', nm: 'Grilovačka', meat: 'vepřové', sub: 'Naložená krkovička, klobásy, chléb', items: [
-      ['Naložená krkovička (chilli, chilli s česnekem, nebo bylinky)', 220, 'g', SHOP],
+      ['Naložená krkovička (chilli, chilli s česnekem, nebo bylinky)', 300, 'g', SHOP],
       ['Klobásy na gril', 1, 'ks', SHOP],
       ['Chléb', 0, '', ASK, '1 bochník'],
       ['Hořčice a omáčky', 0, '', ASK, 'dle chuti'],
@@ -81,7 +81,7 @@
       ['Máslo', 15, 'g', ELSE],
       ['Česnek', 1, 'str', ELSE]] },
     { id: 'licka', nm: 'Hovězí líčka na víně', meat: 'hovězí', sub: 'Líčka, červené víno, bramborová kaše', items: [
-      ['Hovězí líčka', 220, 'g', SHOP],
+      ['Hovězí líčka', 300, 'g', SHOP],
       ['Slanina', 20, 'g', SHOP],
       ['Bobkový list, nové koření, tymián', 0, '', SHOP, 'dle chuti'],
       ['Kořenová zelenina', 100, 'g', ELSE],
