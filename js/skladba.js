@@ -207,7 +207,7 @@
       ${anyAsk ? '<p class="receipt__note"><sup>*</sup> Podle denní nabídky, zeptejte se u pultu.</p>' : ''}
       ${r.other.length ? `<hr><h4 class="else">Jinde<span>${r.other.length} ${pl(r.other.length, P.pol)}</span></h4><ul class="rl">${rows(r.other, 100, ch)}</ul>` : ''}
       <hr>
-      <p class="receipt__foot"><b>Milady Horákové 689/6, Praha 7</b>Po–pá 7:00–18:30 · So 8:00–12:00<br>603 311 849 · 734 770 165</p>
+      <p class="receipt__foot"><b>Milady Horákové 689/6, Praha 7</b>Po–pá 7:00–18:30 · So 8:00–12:00<br>734 770 165</p>
       <div class="receipt__bar" aria-hidden="true"></div>
       <p class="receipt__thx">Ať vám chutná!</p>
       <p class="receipt__rate"><a href="${GOOGLE}" target="_blank" rel="noopener">Chutnalo? Dejte nám hvězdičky na Googlu <span aria-hidden="true">★★★★★</span></a></p>
@@ -236,7 +236,7 @@
     r.shop.forEach(i => L.push(`☐ ${i.n}${i.ask ? ' *' : ''} — ${i.q}`));
     if (r.shop.some(i => i.ask)) L.push('* podle denní nabídky, zeptejte se u pultu');
     if (r.other.length) { L.push('', 'JINDE'); r.other.forEach(i => L.push(`☐ ${i.n} — ${i.q}`)); }
-    L.push('', 'Řeznictví Ve Výklenku, Milady Horákové 689/6, Praha 7', 'Po–pá 7:00–18:30, so 8:00–12:00 · tel. 603 311 849');
+    L.push('', 'Řeznictví Ve Výklenku, Milady Horákové 689/6, Praha 7', 'Po–pá 7:00–18:30, so 8:00–12:00 · tel. 734 770 165');
     return L.join('\n');
   }
   async function copyText(t) {
@@ -318,7 +318,7 @@
     });
     dash(); y += 70;
     x.textAlign = 'center'; x.fillStyle = ink; x.font = '700 32px Inter, sans-serif'; x.fillText('Milady Horákové 689/6, Praha 7', W / 2, y); y += 46;
-    x.fillStyle = muted; x.font = F.small; x.fillText('Po–pá 7:00–18:30 · So 8:00–12:00 · 603 311 849', W / 2, y); y += 44;
+    x.fillStyle = muted; x.font = F.small; x.fillText('Po–pá 7:00–18:30 · So 8:00–12:00 · 734 770 165', W / 2, y); y += 44;
     if (r.shop.some(i => i.ask)) { x.fillText('* podle denní nabídky, zeptejte se u pultu', W / 2, y); y += 44; }
     y += 30; x.fillStyle = ink; x.font = '700 60px Caveat, cursive'; x.fillText('Ať vám chutná!', W / 2, y);
     return new Promise(res => c.toBlob(res, 'image/png'));
@@ -1030,7 +1030,7 @@
       </div>
       <footer class="rcp__foot">
         <img src="img/logo.png" alt="" width="260" height="60">
-        <p><b>Maso na tenhle recept koupíte u nás.</b> Milady Horákové 689/6, Praha 7 · Po–pá 7:00–18:30 · So 8:00–12:00 · <a href="tel:+420603311849">603 311 849</a></p>
+        <p><b>Maso na tenhle recept koupíte u nás.</b> Milady Horákové 689/6, Praha 7 · Po–pá 7:00–18:30 · So 8:00–12:00 · <a href="tel:+420734770165">734 770 165</a></p>
         <a class="rcp__rate" href="${GOOGLE}" target="_blank" rel="noopener">Chutnalo? Dejte nám hvězdičky na Googlu <span aria-hidden="true">★★★★★</span></a>
       </footer>
     </article>`;
@@ -1191,7 +1191,7 @@
       if (s.stack) L.push('Odspodu: ' + s.stack.map(x => x.nm.toLowerCase()).join(' → '));
     });
     if (r.tip) L.push('', 'TIP: ' + r.tip);
-    L.push('', 'Řeznictví Ve Výklenku, Milady Horákové 689/6, Praha 7', 'Po–pá 7:00–18:30, so 8:00–12:00 · tel. 603 311 849');
+    L.push('', 'Řeznictví Ve Výklenku, Milady Horákové 689/6, Praha 7', 'Po–pá 7:00–18:30, so 8:00–12:00 · tel. 734 770 165');
     return L.join('\n');
   }
   function recShareData() {
