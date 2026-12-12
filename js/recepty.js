@@ -14,7 +14,7 @@ window.VVRecipes = {
     total: 210, work: 50, level: 2,
     lead: 'Hovězí zadní pomalu dušené na kořenové zelenině. Omáčka sladkokyselá, hladká jako samet. Neděle, jak má být.',
     ing: [
-      ['Hovězí zadní (spodní šál nebo falešná svíčková)', 180, 'g', 's'],
+      ['Hovězí zadní (spodní šál nebo falešná svíčková)', 300, 'g', 's'],
       ['Slanina na prošpikování', 20, 'g', 's'],
       ['Nové koření', 1.5, 'kul', 's'],
       ['Celý pepř', 2.5, 'kul', 's'],
@@ -50,7 +50,7 @@ window.VVRecipes = {
     total: 190, work: 35, level: 1,
     lead: 'Kližka, hromada cibule a dvě a půl hodiny na mírném ohni. Hustotu omáčce dá cibule a kolagen z masa, ne mouka.',
     ing: [
-      ['Hovězí kližka', 200, 'g', 's'],
+      ['Hovězí kližka', 300, 'g', 's'],
       ['Sádlo', 15, 'g', 's'],
       ['Sladká mletá paprika', .5, 'lz', 's'],
       ['Pálivá mletá paprika', .125, 'lzc', 's'],
@@ -79,7 +79,7 @@ window.VVRecipes = {
     total: 55, work: 40, level: 2,
     lead: 'Tenký a šťavnatý, se zlatým obalem, který se zvlní a odstoupí od masa. Tajemství je v sádle a v tom, že obal nemačkáte.',
     ing: [
-      ['Vepřová kotleta bez kosti nebo kýta', 180, 'g', 's'],
+      ['Vepřová kotleta bez kosti nebo kýta', 300, 'g', 's'],
       ['Sádlo na smažení', 50, 'g', 's'],
       ['Hladká mouka', 20, 'g', 'e'],
       ['Vejce', .5, 'ks', 'e'],
@@ -107,7 +107,7 @@ window.VVRecipes = {
     total: 60, work: 15, level: 2,
     lead: 'Kus poctivé roštěné, rozpálená pánev a máslo s česnekem a bylinkami. Samotné pečení trvá deset minut. Zbytek je odvaha nechat maso být.',
     ing: [
-      ['Hovězí roštěná, steak silný 2,5 cm', 250, 'g', 's'],
+      ['Hovězí roštěná, steak silný 2,5 cm', 300, 'g', 's'],
       ['Hrubá sůl', 'dle chuti', '', 's'],
       ['Čerstvě mletý pepř', 'dle chuti', '', 's'],
       ['Olej, který snese vysokou teplotu', .25, 'lz', 'e'],
@@ -131,7 +131,7 @@ window.VVRecipes = {
     total: 55, work: 35, level: 1,
     lead: 'Naložená krkovička, klobásy a zelenina z jednoho grilu. Stačí dvě zóny žáru a nikam nespěchat.',
     ing: [
-      ['Naložená krkovička (chilli, chilli s česnekem, nebo bylinky)', 220, 'g', 's'],
+      ['Naložená krkovička (chilli, chilli s česnekem, nebo bylinky)', 300, 'g', 's'],
       ['Klobásy na gril', 1, 'ks', 's'],
       ['Paprika a cuketa', 150, 'g', 'e'],
       ['Olej', .25, 'lz', 'e'],
@@ -209,7 +209,7 @@ window.VVRecipes = {
     total: 260, work: 45, level: 3,
     lead: 'Hovězí líčka tři hodiny v červeném víně, až se rozpadají pod vidličkou. Na talíři lesklá omáčka a máslová bramborová kaše.',
     ing: [
-      ['Hovězí líčka', 220, 'g', 's'],
+      ['Hovězí líčka', 300, 'g', 's'],
       ['Slanina', 20, 'g', 's'],
       ['Bobkový list', .5, 'list', 's'],
       ['Nové koření', 1, 'kul', 's'],
