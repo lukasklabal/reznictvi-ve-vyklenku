@@ -113,6 +113,9 @@ body::after{content:"";position:fixed;inset:-50%;z-index:90;pointer-events:none;
 .nav__links a:hover::after,.nav__links a.cur-sec::after{transform:scaleX(1);transform-origin:0 50%}
 .status{position:relative;display:inline-flex;align-items:center;gap:10px;height:40px;padding:0 16px;border-radius:999px;background:rgba(var(--bone-rgb),.07);box-shadow:inset 0 0 0 1px var(--bone-3);font-size:14px;color:var(--bone);white-space:nowrap;transition:background .3s}
 .status:hover{background:rgba(var(--bone-rgb),.13)}
+/* v horní liště je místo pro Zavolat s číslem a odkaz Aktuality, ne pro celý text stavu (ten je v rozbalené otevírací době) */
+.nav .status__more{display:none}
+@media (max-width:1440px){.nav .wrap{gap:18px}.nav__links{gap:18px}}
 .status i{flex:none;width:8px;height:8px;border-radius:50%;background:#3ccf6e;animation:ping 2s infinite}
 .status.closed i{background:var(--red);animation:none}
 @keyframes ping{0%{box-shadow:0 0 0 0 rgba(60,207,110,.55)}80%,100%{box-shadow:0 0 0 10px rgba(60,207,110,0)}}
@@ -1502,4 +1505,44 @@ dialog .toast{bottom:96px}
   .who__nm span{transform:none!important}
   .burger.done .pick{opacity:1}
   .rcp__pic img,.rcp__pic canvas{animation:none!important}
+}
+
+/* Aktuality (index.html #aktuality): hlavní novinka s fotkou v oblouku a seznam dalších. Barvy z tokenů, takže platí ve světlém i tmavém tématu. */
+.news{padding:clamp(80px,12vh,140px) 0;background:var(--ink-2)}
+.news .sec-head h2 em{font-style:normal;color:var(--red)}
+.news__grid{display:grid;grid-template-columns:minmax(0,7fr) minmax(0,5fr);gap:clamp(36px,4vw,56px);align-items:stretch}
+.ntag{position:relative;display:inline-block;padding:5px 12px 7px 24px;background:var(--tag);color:var(--tag-ink);font:700 24px/1 var(--f-hand);border-radius:3px;box-shadow:0 8px 18px rgba(0,0,0,.25);transform:rotate(var(--r,-2deg));white-space:nowrap}
+.ntag::before{content:"";position:absolute;left:9px;top:50%;width:7px;height:7px;margin-top:-3.5px;border-radius:50%;background:var(--ink-2)}
+.news__lead{display:flex;flex-direction:column}
+.news__media{position:relative}
+.news__pic{height:clamp(260px,29vw,420px);border-radius:clamp(120px,14vw,200px) clamp(120px,14vw,200px) 28px 28px;overflow:hidden;background:var(--ink-3)}
+.news__pic img{display:block;width:100%;height:100%;object-fit:cover}
+.news__media .ntag{position:absolute;left:clamp(18px,2.2vw,32px);bottom:-22px;z-index:2;padding:8px 20px 10px 32px;font-size:clamp(26px,2.2vw,32px);box-shadow:0 14px 30px rgba(0,0,0,.35)}
+.news__media .ntag::before{left:12px;width:8px;height:8px;margin-top:-4px}
+.news__body{display:flex;flex-direction:column;gap:14px;max-width:640px;margin-top:52px}
+.news__cat{margin:0;font:600 13px/1 var(--f-body);letter-spacing:.14em;text-transform:uppercase;color:var(--red-t)}
+.news__item .news__cat{color:var(--bone-2)}
+.news h3{margin:0;font:700 clamp(30px,2.9vw,40px)/1.05 var(--f-display);letter-spacing:-.03em}
+.news__body>p:not(.news__cat),.news__txt p{margin:0;font-size:clamp(16px,1.25vw,18px);line-height:1.6;color:var(--bone-2)}
+.news__more{align-self:flex-start;display:inline-flex;align-items:center;gap:10px;min-height:44px;font:600 16px/1 var(--f-body)}
+.news__more svg{width:18px;height:18px;flex:none;transition:transform .5s var(--ease)}
+.news__more:hover svg{transform:translateX(4px)}
+.news__list{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;border-bottom:1px solid var(--bone-3)}
+.news__item{flex:1 1 0;border-top:1px solid var(--bone-3)}
+.news__item a{box-sizing:border-box;height:100%;padding:28px 0;display:flex;align-items:center;gap:24px}
+.news__txt{flex:1 1 0;min-width:0}
+.news__meta{display:flex;align-items:center;flex-wrap:wrap;gap:8px 14px;margin-bottom:16px}
+.news__item h3{font-size:clamp(24px,2.1vw,28px);line-height:1.08;letter-spacing:-.025em;margin-bottom:10px}
+.news__arrow{flex:none;width:44px;height:44px;border-radius:50%;display:grid;place-items:center;box-shadow:inset 0 0 0 1px var(--bone-3);transition:background .3s,color .3s,transform .4s var(--spring)}
+.news__arrow svg{width:18px;height:18px}
+.news__item a:hover .news__arrow{background:var(--bone);color:var(--ink);transform:translateX(4px)}
+@media (max-width:980px){
+  .news__grid{grid-template-columns:minmax(0,1fr)}
+  .news__body{margin-top:46px}
+  .news__item a{padding:24px 0}
+}
+@media (max-width:760px){
+  .news__pic{height:260px;border-radius:130px 130px 24px 24px}
+  .news__media .ntag{bottom:-18px;font-size:28px;padding:7px 16px 9px 28px}
+  .news__item a{gap:16px}
 }
