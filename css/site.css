@@ -122,7 +122,6 @@ body::after{content:"";position:fixed;inset:-50%;z-index:90;pointer-events:none;
 .nav .btn:hover svg,.callbar .btn:hover svg{transform:rotate(-14deg)}
 .nav__tel{font-weight:500;font-variant-numeric:tabular-nums;opacity:.9;padding-left:9px;border-left:1px solid rgba(255,255,255,.34)}
 .btn:hover .nav__tel{border-color:rgba(14,12,11,.24)}
-@media (max-width:1400px){.nav__tel{display:none}}
 .nav__menu{display:none;margin-left:auto;width:46px;height:46px;border-radius:50%;background:rgba(var(--bone-rgb),.1)}
 .nav__menu span{display:block;width:18px;height:1.5px;margin:4px auto;background:currentColor;transition:transform .4s var(--ease)}
 .menu-open .nav__menu span:first-child{transform:translateY(2.75px) rotate(45deg)}
