@@ -1523,26 +1523,21 @@ dialog .toast{bottom:96px}
 .news__cat{margin:0;font:600 13px/1 var(--f-body);letter-spacing:.14em;text-transform:uppercase;color:var(--red-t)}
 .news__item .news__cat{color:var(--bone-2)}
 .news h3{margin:0;font:700 clamp(30px,2.9vw,40px)/1.05 var(--f-display);letter-spacing:-.03em}
-.news__body>p:not(.news__cat),.news__txt p{margin:0;font-size:clamp(16px,1.25vw,18px);line-height:1.6;color:var(--bone-2)}
+.news__body>p:not(.news__cat),.news__row p{margin:0;font-size:clamp(16px,1.25vw,18px);line-height:1.6;color:var(--bone-2)}
 .news__more{align-self:flex-start;display:inline-flex;align-items:center;gap:10px;min-height:44px;font:600 16px/1 var(--f-body)}
 .news__more svg{width:18px;height:18px;flex:none;transition:transform .5s var(--ease)}
 .news__more:hover svg{transform:translateX(4px)}
 .news__list{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;border-bottom:1px solid var(--bone-3)}
-.news__item{flex:1 1 0;border-top:1px solid var(--bone-3)}
-.news__item a{box-sizing:border-box;height:100%;padding:28px 0;display:flex;align-items:center;gap:24px}
-.news__txt{flex:1 1 0;min-width:0}
+.news__item{flex:1 1 auto;border-top:1px solid var(--bone-3)}
+.news__row{box-sizing:border-box;height:100%;padding:28px 0}
 .news__meta{display:flex;align-items:center;flex-wrap:wrap;gap:8px 14px;margin-bottom:16px}
 .news__item h3{font-size:clamp(24px,2.1vw,28px);line-height:1.08;letter-spacing:-.025em;margin-bottom:10px}
-.news__arrow{flex:none;width:44px;height:44px;border-radius:50%;display:grid;place-items:center;box-shadow:inset 0 0 0 1px var(--bone-3);transition:background .3s,color .3s,transform .4s var(--spring)}
-.news__arrow svg{width:18px;height:18px}
-.news__item a:hover .news__arrow{background:var(--bone);color:var(--ink);transform:translateX(4px)}
 @media (max-width:980px){
   .news__grid{grid-template-columns:minmax(0,1fr)}
   .news__body{margin-top:46px}
-  .news__item a{padding:24px 0}
+  .news__row{padding:24px 0}
 }
 @media (max-width:760px){
   .news__pic{height:260px;border-radius:130px 130px 24px 24px}
   .news__media .ntag{bottom:-18px;font-size:28px;padding:7px 16px 9px 28px}
-  .news__item a{gap:16px}
 }
