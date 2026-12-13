@@ -34,7 +34,7 @@
      Skutečné fotky prodejny jsou v img/w/f jako AVIF i WebP, vyrábí je tools/build_photos.py. -->
 <link rel="preload" as="image" type="image/avif" href="img/w/f/pult-tel-1080.avif" imagesrcset="img/w/f/pult-tel-720.avif 720w, img/w/f/pult-tel-1080.avif 1080w" imagesizes="100vw" media="(max-width: 700px)" fetchpriority="high">
 <link rel="preload" as="image" type="image/avif" href="img/w/f/pult-1920.avif" imagesrcset="img/w/f/pult-960.avif 960w, img/w/f/pult-1440.avif 1440w, img/w/f/pult-1920.avif 1920w, img/w/f/pult-2560.avif 2560w" imagesizes="100vw" media="(min-width: 701px)" fetchpriority="high">
-<link rel="stylesheet" href="css/site.css?v=59">
+<link rel="stylesheet" href="css/site.css?v=64">
 </head>
 <body>
 <a class="skip" href="#obsah">Přeskočit na obsah</a>
@@ -45,7 +45,7 @@
   <div class="wrap">
     <a class="nav__logo" href="#top" aria-label="Řeznictví Ve Výklenku, na začátek"><img class="lg-d" src="img/logo-white.png" alt="Řeznictví Ve Výklenku" width="260" height="60"><img class="lg-l" src="img/logo.png" alt="" width="260" height="60"></a>
     <nav class="nav__links" aria-label="Hlavní">
-      <a href="#maso">Maso</a><a href="#uzeniny">Uzeniny</a><a href="#skladba">Skladba jídla</a><a href="#prodejna">Prodejna</a><a href="#kontakt">Kontakt</a>
+      <a href="#aktuality">Aktuality</a><a href="#maso">Maso</a><a href="#uzeniny">Uzeniny</a><a href="#skladba">Skladba jídla</a><a href="#prodejna">Prodejna</a><a href="#kontakt">Kontakt</a>
     </nav>
     <button class="mode" type="button" data-mode aria-label="Přepnout na světlý režim"><svg class="mode__sun" viewBox="0 0 20 20" fill="none" aria-hidden="true"><circle cx="10" cy="10" r="3.6" stroke="currentColor" stroke-width="1.5"/><path d="M10 1.8v2.4M10 15.8v2.4M1.8 10h2.4M15.8 10h2.4M4.2 4.2l1.7 1.7M14.1 14.1l1.7 1.7M4.2 15.8l1.7-1.7M14.1 5.9l1.7-1.7" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg><svg class="mode__moon" viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M16.4 12.1A7 7 0 0 1 7.9 3.6a7 7 0 1 0 8.5 8.5Z" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/></svg></button>
     <div class="hrs" id="hrs">
@@ -63,7 +63,7 @@
   </div>
 </header>
 <div class="sheet" id="sheet">
-  <a class="big" href="#maso">Maso</a><a class="big" href="#uzeniny">Uzeniny</a><a class="big" href="#skladba">Skladba jídla</a><a class="big" href="#prodejna">Prodejna</a><a class="big" href="#kontakt">Kontakt</a>
+  <a class="big" href="#aktuality">Aktuality</a><a class="big" href="#maso">Maso</a><a class="big" href="#uzeniny">Uzeniny</a><a class="big" href="#skladba">Skladba jídla</a><a class="big" href="#prodejna">Prodejna</a><a class="big" href="#kontakt">Kontakt</a>
   <div class="sheet__foot">
     <button class="mode" type="button" data-mode aria-label="Přepnout na světlý režim"><svg class="mode__sun" viewBox="0 0 20 20" fill="none" aria-hidden="true"><circle cx="10" cy="10" r="3.6" stroke="currentColor" stroke-width="1.5"/><path d="M10 1.8v2.4M10 15.8v2.4M1.8 10h2.4M15.8 10h2.4M4.2 4.2l1.7 1.7M14.1 14.1l1.7 1.7M4.2 15.8l1.7-1.7M14.1 5.9l1.7-1.7" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg><svg class="mode__moon" viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M16.4 12.1A7 7 0 0 1 7.9 3.6a7 7 0 1 0 8.5 8.5Z" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/></svg><span>Světlý režim</span></button>
     <a class="status" href="#kontakt" data-status><i></i><span>Otevírací doba</span></a>
@@ -111,7 +111,52 @@
     </div>
   </section>
 
-  <!-- 2 · Výrok, který se rozsvěcuje slovo po slovu, a razítko s hodnocením.
+  <!-- 2 · Aktuality: novinky z prodejny a z webu. Novou aktualitu přidáte jako další <li class="news__item"> do seznamu
+       nebo vyměníte hlavní <article class="news__lead">. Žlutá cenovka (<span class="ntag">) nese datum nebo krátký štítek. -->
+  <section class="news" id="aktuality" aria-labelledby="ak-h">
+    <div class="wrap">
+      <div class="sec-head">
+        <div>
+          <p class="eyebrow rv"><b>01</b> Aktuality</p>
+          <h2 id="ak-h" class="split"><span class="ln"><span>Co je <em>nového</em></span></span> <span class="ln"><span>u pultu.</span></span></h2>
+        </div>
+        <p class="lead rv">Novinky z prodejny a&nbsp;z webu. Vždycky z první ruky od lidí za pultem.</p>
+      </div>
+      <div class="news__grid">
+        <article class="news__lead rv">
+          <div class="news__media">
+            <div class="news__pic"><img src="img/w/vanoce-pult.webp" srcset="img/w/vanoce-pult-480.webp 480w, img/w/vanoce-pult.webp 672w" sizes="(max-width: 980px) 92vw, 672px" alt="Vánočně vyzdobená prodejna: vánoční ozdoby před dřevěnou býčí hlavou nad regály" width="672" height="382" loading="lazy"></div>
+            <span class="ntag" style="--r:-3deg">19.–20. 12.</span>
+          </div>
+          <div class="news__body">
+            <p class="news__cat">Otevírací doba</p>
+            <h3>Otevřeno o&nbsp;víkendu: v&nbsp;sobotu 19.&nbsp;12. a&nbsp;v&nbsp;neděli 20.&nbsp;12.</h3>
+            <p>Vážení zákazníci, budeme se na vás těšit i&nbsp;o&nbsp;víkendu! V&nbsp;sobotu 19. a&nbsp;v&nbsp;neděli 20.&nbsp;prosince máme otevřeno od&nbsp;8:00 do&nbsp;12:00. Přijďte si k&nbsp;nám pro vše, co potřebujete na vánoční stůl, my už se na Vás moc těšíme a&nbsp;rádi vás přivítáme v&nbsp;příjemné předvánoční atmosféře!</p>
+            <a class="news__more" href="#kontakt">Kudy k nám <svg viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M4 10h12m-5-5 5 5-5 5" stroke="currentColor" stroke-width="1.6"/></svg></a>
+          </div>
+        </article>
+        <ul class="news__list">
+          <li class="news__item rv" data-d="1"><article class="news__row">
+            <div class="news__meta"><span class="ntag" style="--r:2deg">od 18. 12.</span><span class="news__cat">Prodej</span></div>
+            <h3>Prodej kaprů</h3>
+            <p>Od pátku 18.&nbsp;prosince pro vás budeme mít čerstvě chlazené půlky kaprů, hlavy a&nbsp;jikry, vše od osvědčené firmy Blatenská ryba. Těšíme se na vás!</p>
+          </article></li>
+          <li class="news__item rv" data-d="2"><article class="news__row">
+            <div class="news__meta"><span class="ntag" style="--r:-2deg">Na objednávku</span><span class="news__cat">Objednávky</span></div>
+            <h3>Krůty od firmy Zelenka</h3>
+            <p>Přijímáme objednávky na krůty, které si můžete objednat u našich řezníků u&nbsp;pultu. Záloha činí 500&nbsp;korun, váha krůt je zhruba 6&nbsp;až 8&nbsp;kilogramů a&nbsp;vyzvednout je můžete do&nbsp;23.&nbsp;prosince. Rádi vás obsloužíme!</p>
+          </article></li>
+          <li class="news__item rv" data-d="3"><article class="news__row">
+            <div class="news__meta"><span class="ntag" style="--r:3deg">Na objednávku</span><span class="news__cat">Vánoce</span></div>
+            <h3>Kachny</h3>
+            <p>Přijímáme také objednávky na kachny. Těšíme se na vaši návštěvu a&nbsp;přejeme vám krásné a&nbsp;pohodové svátky!</p>
+          </article></li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- 3 · Výrok, který se rozsvěcuje slovo po slovu, a razítko s hodnocením.
        „Nejlepší na Sedmičce“ je heslo z dosavadního webu řeznictví. Čísla 4,7 a 176 jsou stav z 4. 12. 2026. -->
   <section class="say" aria-label="O řeznictví">
     <div class="wrap say__grid">
@@ -126,12 +171,12 @@
     </div>
   </section>
 
-  <!-- 3 · Maso: jména vlevo, fotka se mění ve výklenku vpravo -->
+  <!-- 4 · Maso: jména vlevo, fotka se mění ve výklenku vpravo -->
   <section class="meat" id="maso" aria-labelledby="maso-h">
     <div class="wrap">
       <div class="sec-head">
         <div>
-          <p class="eyebrow rv"><b>01</b> Z českých chovů</p>
+          <p class="eyebrow rv"><b>02</b> Z českých chovů</p>
           <h2 id="maso-h" class="split"><span class="ln"><span>Maso</span></span> <span class="ln"><span>z pultu.</span></span></h2>
         </div>
         <p class="lead rv">Vyberte druh masa a&nbsp;uvidíte, co z&nbsp;něj uvařit. Na konkrétní kus se zeptejte u&nbsp;pultu nebo po telefonu.</p>
@@ -174,11 +219,11 @@
     </div>
   </section>
 
-  <!-- 4 · Uzeniny: žluté cenovky jako v prodejně -->
+  <!-- 5 · Uzeniny: žluté cenovky jako v prodejně -->
   <section class="deli" id="uzeniny" aria-labelledby="uz-h">
     <div class="wrap deli__grid">
       <div>
-        <p class="eyebrow rv"><b>02</b> Uzeniny a lahůdky</p>
+        <p class="eyebrow rv"><b>03</b> Uzeniny a lahůdky</p>
         <h2 id="uz-h" class="split"><span class="ln"><span>Uzeniny</span></span> <span class="ln"><span>z půlky Evropy.</span></span></h2>
         <p class="lead rv">Od vyhlášených výrobců z&nbsp;Česka i&nbsp;ze zahraničí. U&nbsp;pultu vám nakrájíme tolik, kolik chcete.</p>
         <ul class="tags" id="tags">
@@ -198,12 +243,12 @@
     </div>
   </section>
 
-  <!-- 5 · Skladba jídla: nákupní seznam na míru a konfigurátor burgeru -->
+  <!-- 6 · Skladba jídla: nákupní seznam na míru a konfigurátor burgeru -->
   <section class="build" id="skladba" aria-labelledby="sk-h">
     <div class="wrap">
       <div class="sec-head">
         <div>
-          <p class="eyebrow rv"><b>03</b> Skladba jídla</p>
+          <p class="eyebrow rv"><b>04</b> Skladba jídla</p>
           <h2 id="sk-h" class="split"><span class="ln"><span>Co bude</span></span> <span class="ln"><span><em>k jídlu?</em></span></span></h2>
         </div>
         <div class="pitch rv">
@@ -355,7 +400,7 @@
     </div>
   </section>
 
-  <!-- 6 · Pás s fotkou a heslem („Servis aneb poradíme, ukrojíme, zařídíme.“; dřív „Servis aneb nic není problém!“) -->
+  <!-- 7 · Pás s fotkou a heslem („Servis aneb poradíme, ukrojíme, zařídíme.“; dřív „Servis aneb nic není problém!“) -->
   <section class="cine" id="cine" aria-label="Servis aneb poradíme, ukrojíme, zařídíme">
     <div class="cine__stick">
       <img src="img/w/reznik.webp" srcset="img/w/reznik-1000.webp 1000w, img/w/reznik.webp 2000w" sizes="100vw" alt="Řezník v zástěře krájí hovězí maso s kostí" loading="lazy" id="cineImg">
@@ -369,7 +414,7 @@
     <div class="wrap">
       <div class="sec-head">
         <div>
-          <p class="eyebrow rv"><b>04</b> Prodejna</p>
+          <p class="eyebrow rv"><b>05</b> Prodejna</p>
           <h2 id="pr-h" class="split"><span class="ln"><span>V srdci</span></span> <span class="ln"><span>Sedmičky.</span></span></h2>
         </div>
         <p class="lead rv">Bílé kachlíky, plný pult a&nbsp;cenovky psané rukou. Na Milady Horákové 689/6.</p>
@@ -397,7 +442,7 @@
   <section class="team" id="tym" aria-labelledby="tym-h">
     <div class="wrap team__grid">
       <div>
-        <p class="eyebrow rv"><b>05</b> Za pultem</p>
+        <p class="eyebrow rv"><b>06</b> Za pultem</p>
         <h2 id="tym-h" class="split"><span class="ln"><span>Za pultem</span></span> <span class="ln"><span>stojí</span></span></h2>
         <div class="who" aria-live="polite">
           <p class="who__nm" id="whoNm"><span>Pavel Novák</span></p>
@@ -452,7 +497,7 @@
     <div class="wrap">
       <div class="sec-head visit__head">
         <div>
-          <p class="eyebrow rv"><b>06</b> Kontakt</p>
+          <p class="eyebrow rv"><b>07</b> Kontakt</p>
           <h2 id="k-h" class="split"><span class="ln"><span>Přijďte</span></span> <span class="ln"><span>k pultu.</span></span></h2>
           <p class="lead rv">Pár kroků od Strossmayerova náměstí. Tramvaj vám zastaví skoro u&nbsp;dveří.</p>
         </div>
@@ -516,7 +561,7 @@
   <div class="wrap">
     <div class="foot__row">
       <img src="img/logo-white.png" alt="Řeznictví Ve Výklenku" width="121" height="28" loading="lazy">
-      <nav aria-label="Patička"><a href="#maso">Maso</a><a href="#uzeniny">Uzeniny</a><a href="#skladba">Skladba jídla</a><a href="#prodejna">Prodejna</a><a href="#kontakt">Kontakt</a><a href="https://search.google.com/local/writereview?placeid=ChIJFcjcNcaUC0cRk3D17IBNOx0" target="_blank" rel="noopener">Ohodnotit na Googlu</a></nav>
+      <nav aria-label="Patička"><a href="#aktuality">Aktuality</a><a href="#maso">Maso</a><a href="#uzeniny">Uzeniny</a><a href="#skladba">Skladba jídla</a><a href="#prodejna">Prodejna</a><a href="#kontakt">Kontakt</a><a href="https://search.google.com/local/writereview?placeid=ChIJFcjcNcaUC0cRk3D17IBNOx0" target="_blank" rel="noopener">Ohodnotit na Googlu</a></nav>
       <span>© 2026 Řeznictví Ve Výklenku</span>
       <a class="foot__top" href="#top">Nahoru <span aria-hidden="true">↑</span></a>
     </div>
@@ -584,7 +629,7 @@
 
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
-<script src="js/site.js?v=54" defer></script>
+<script src="js/site.js?v=55" defer></script>
 <script src="js/burger-art.js?v=50" defer></script>
 <script src="js/recepty.js?v=52" defer></script>
 <script src="js/skladba.js?v=53" defer></script>

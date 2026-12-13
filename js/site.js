@@ -34,7 +34,12 @@
   }
   function paintStatus() {
     const s = status();
-    $$('[data-status]').forEach(el => { el.classList.toggle('closed', !s.open); $('span', el).textContent = s.t; });
+    $$('[data-status]').forEach(el => { el.classList.toggle('closed', !s.open);
+      /* krátká část („Zavřeno“) a doplněk („· otevíráme v pondělí v 7:00“), který horní lišta na užších oknech skryje */
+      const sp = $('span', el), i = s.t.indexOf(' · ');
+      sp.textContent = i < 0 ? s.t : s.t.slice(0, i);
+      if (i >= 0) { const more = document.createElement('span'); more.className = 'status__more'; more.textContent = s.t.slice(i); sp.appendChild(more); }
+    });
     const d = now().d, key = d === 0 ? '0' : d === 6 ? '6' : '1-5';
     $$('#hours [data-d]').forEach(el => el.classList.toggle('today', el.dataset.d === key));
   }
