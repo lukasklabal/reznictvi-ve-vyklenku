@@ -1541,3 +1541,8 @@ dialog .toast{bottom:96px}
   .news__pic{height:260px;border-radius:130px 130px 24px 24px}
   .news__media .ntag{bottom:-18px;font-size:28px;padding:7px 16px 9px 28px}
 }
+
+/* Výjimka z otevírací doby (mizí po datu v data-until) */
+.hours__note{margin:20px 0 0;max-width:34ch;font-size:15px;line-height:1.5;color:var(--bone-2)}
+.hours__note strong{color:var(--tag)}
+.hours__note[hidden]{display:none}
