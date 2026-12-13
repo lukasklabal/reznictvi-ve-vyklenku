@@ -26,7 +26,7 @@
   /* Výjimky z běžné otevírací doby: 'RRRR-MM-DD': [od, do] v minutách (null = zavřeno). Staré řádky můžete klidně nechat. */
   const EXC = { '2026-12-19': [480, 720], '2026-12-20': [480, 720] };
   const addDays = (iso, n) => { const t = new Date(iso + 'T12:00:00Z'); t.setUTCDate(t.getUTCDate() + n); return t.toISOString().slice(0, 10); };
-  const H = (d, iso) => iso && iso in EXC ? EXC[iso] : d === 0 ? null : d === 6 ? [480, 720] : [420, 1110];
+  const H = (d, iso) => iso && iso in EXC ? EXC[iso] : d === 0 ? null : d === 6 ? [480, 720] : [480, 1110];
   const f = m => Math.floor(m / 60) + ':' + String(m % 60).padStart(2, '0');
   const dayNames = ['v neděli', 'v pondělí', 'v úterý', 've středu', 've čtvrtek', 'v pátek', 'v sobotu'];
   function status() {
@@ -38,7 +38,7 @@
   function paintStatus() {
     const s = status();
     $$('[data-status]').forEach(el => { el.classList.toggle('closed', !s.open);
-      /* krátká část („Zavřeno“) a doplněk („· otevíráme v pondělí v 7:00“), který horní lišta na užších oknech skryje */
+      /* krátká část („Zavřeno“) a doplněk („· otevíráme v pondělí v 8:00“), který horní lišta na užších oknech skryje */
       const sp = $('span', el), i = s.t.indexOf(' · ');
       sp.textContent = i < 0 ? s.t : s.t.slice(0, i);
       if (i >= 0) { const more = document.createElement('span'); more.className = 'status__more'; more.textContent = s.t.slice(i); sp.appendChild(more); }
